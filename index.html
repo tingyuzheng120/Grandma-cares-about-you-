@@ -1,0 +1,3104 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#FAF7F2" />
+  <title>阿嬤覺得你餓｜手機版飲食與健康小幫手</title>
+  <style>
+    :root {
+      --bg-main: #FAF7F2;
+      --bg-card: #FFFFFF;
+      --bg-oat: #F3EDE2;
+      --bg-chat-grandma: #F6F1E7;
+      --bg-chat-user: #4B6B53;
+      --primary: #4B6B53;
+      --primary-dark: #37503D;
+      --accent: #C85A32;
+      --accent-soft: #FCECE6;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --purple-grandma: #7E4E8E;
+      --text-main: #1F1D1B;
+      --text-sub: #57524C;
+      --border: #E2D9C8;
+      --shadow: 0 8px 24px rgba(31, 29, 27, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    body {
+      background-color: #E8E2D7;
+      color: var(--text-main);
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    strong, b {
+      font-weight: 800;
+      color: #11100E;
+    }
+
+    .msg-row.user strong, .msg-row.user b {
+      color: #FFFFFF;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* 手機 App 主容器：桌面端呈現精緻手機外框，手機端自動 100% 滿版 */
+    .mobile-shell {
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      background: var(--bg-main);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow);
+    }
+
+    @media (min-width: 500px) {
+      .mobile-shell {
+        height: 95dvh;
+        border-radius: 28px;
+        border: 4px solid #2E2B28;
+      }
+    }
+
+    /* ================= 手機頂部阿嬤狀態列 ================= */
+    .mobile-header {
+      background: #FCF9F4;
+      border-bottom: 1px solid var(--border);
+      padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .grandma-mini-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid #D9C7A8;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #F4ECE0;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .grandma-mini-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+    }
+
+    .header-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .header-title-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .header-title-line h1 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .header-kpi-pills {
+      display: flex;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+
+    .mini-kpi-pill {
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: #E5EFE8;
+      color: var(--primary-dark);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .mini-kpi-pill.cal {
+      background: #FCECE6;
+      color: var(--accent);
+    }
+
+    .grandma-ticker {
+      font-size: 0.76rem;
+      color: #4A3B2C;
+      background: #F5EFE3;
+      border: 1px solid #E5DAC4;
+      padding: 5px 9px;
+      border-radius: 10px;
+      line-height: 1.38;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* ================= 中央可切換分頁區 ================= */
+    .mobile-pages {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-panel {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .page-panel.active {
+      display: flex;
+    }
+
+    /* ---------------- 分頁 1：阿嬤聊天室 ---------------- */
+    .chat-quick-bar {
+      background: #FAF7F2;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 10px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+
+    .chat-quick-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .top-pill-btn {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .top-pill-btn:active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background-image: radial-gradient(#E6DEC8 0.7px, transparent 0.7px);
+      background-size: 16px 16px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .msg-row {
+      display: flex;
+      gap: 8px;
+      max-width: 92%;
+      animation: popIn 0.2s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-row.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #F4ECE0;
+      border: 1.5px solid #DFD3BE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .msg-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+    }
+
+    .msg-bubble {
+      background: var(--bg-chat-grandma);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 16px;
+      border-top-left-radius: 4px;
+      font-size: 0.88rem;
+      line-height: 1.58;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      border: 1px solid #EAE1D0;
+      word-break: break-word;
+    }
+
+    .msg-row.user .msg-bubble {
+      background: var(--bg-chat-user);
+      color: #FFFFFF;
+      border: none;
+      border-top-left-radius: 16px;
+      border-top-right-radius: 4px;
+    }
+
+    .quoted-msg-preview {
+      background: rgba(255, 255, 255, 0.16);
+      border-left: 3px solid #FDE047;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      margin-bottom: 6px;
+      color: #F3F4F6;
+      line-height: 1.35;
+    }
+
+    .msg-row.grandma .quoted-msg-preview {
+      background: rgba(75, 107, 83, 0.1);
+      border-left: 3px solid var(--primary);
+      color: var(--text-sub);
+    }
+
+    .msg-meta-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 0.68rem;
+      color: var(--text-sub);
+    }
+
+    .msg-row.user .msg-meta-bar {
+      justify-content: flex-end;
+    }
+
+    .btn-reply-msg {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--primary-dark);
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 使用者傳送照片與下方符合照片內容的估算說明框 */
+    .user-photo-card {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 10px;
+      padding: 6px;
+      margin-bottom: 5px;
+    }
+
+    .meal-photo-preview {
+      width: 100%;
+      max-height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      margin-bottom: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .photo-caption-box {
+      background: rgba(20, 32, 23, 0.52);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 0.75rem;
+      line-height: 1.42;
+      color: #F8FAF8;
+    }
+
+    /* 重點字高亮樣式 */
+    .hl-num {
+      background: #FFF3CD;
+      color: #7A4F01;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+
+    .hl-alert {
+      background: #FEE2E2;
+      color: #991B1B;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+
+    .hl-good {
+      background: #DCFCE7;
+      color: #166534;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+
+    /* 聊天室內嵌評估與單項食物熱量拆解表 */
+    .inline-card {
+      margin-top: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px;
+      color: var(--text-main);
+    }
+
+    .itemized-food-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.73rem;
+      margin: 6px 0;
+      background: #FAF8F5;
+    }
+
+    .itemized-food-table th, .itemized-food-table td {
+      border: 1px solid #E5DEC9;
+      padding: 4px 5px;
+      text-align: left;
+    }
+
+    .itemized-food-table th {
+      background: #EFE9DD;
+      font-weight: 800;
+    }
+
+    .source-tag-local {
+      background: #E5EFE8;
+      color: #2E5238;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .source-tag-web {
+      background: #DBEAFE;
+      color: #1E40AF;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .portion-meter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: #F7F4ED;
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 0.77rem;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .diet-verdict-box {
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .diet-verdict-box.need-change {
+      background: #FFF1F2;
+      color: #9F1239;
+      border: 1px solid #FECDD3;
+    }
+
+    .diet-verdict-box.good-keep {
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+
+    .tag-insufficient {
+      background: #FCECE6;
+      color: #8A2C0E;
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 0.79rem;
+      margin-top: 5px;
+      border-left: 3.5px solid #C85A32;
+      line-height: 1.45;
+    }
+
+    .tag-medical-warn {
+      background: #FEF2F2;
+      color: #7F1D1D;
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 0.79rem;
+      margin-top: 5px;
+      border: 1px solid #FECACA;
+      border-left: 3.5px solid #DC2626;
+      line-height: 1.45;
+    }
+
+    .tag-good {
+      background: #E6F2E9;
+      color: #26462E;
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 0.79rem;
+      margin-top: 5px;
+      border-left: 3.5px solid #4B6B53;
+    }
+
+    .web-verify-link {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: #1D4ED8;
+      text-decoration: underline;
+      font-weight: 700;
+    }
+
+    /* 手機版情緒長輩圖貼圖卡片 */
+    .mood-elder-sticker {
+      margin-top: 9px;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2.5px solid #E5B95C;
+      box-shadow: 0 4px 12px rgba(140, 85, 30, 0.15);
+      position: relative;
+      padding: 10px 10px 8px;
+      text-align: center;
+    }
+
+    .sticker-bg-decor {
+      position: absolute;
+      right: -4px;
+      bottom: -6px;
+      font-size: 3.2rem;
+      opacity: 0.24;
+      pointer-events: none;
+    }
+
+    .sticker-mood-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.88);
+      color: #5A1E28;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-bottom: 4px;
+    }
+
+    .sticker-title {
+      font-family: "DFKai-SB", "BiauKai", "標楷體", serif;
+      font-size: 1.28rem;
+      font-weight: 900;
+      color: #FFE600;
+      text-shadow: -1.3px -1.3px 0 #A81016, 1.3px -1.3px 0 #A81016, -1.3px 1.3px 0 #A81016, 1.3px 1.3px 0 #A81016, 0 2px 4px rgba(0,0,0,0.45);
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .sticker-quote {
+      font-family: "DFKai-SB", "BiauKai", "標楷體", serif;
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.38;
+      color: #FFFFFF;
+      text-shadow: -1px -1px 0 #5D1727, 1px -1px 0 #5D1727, -1px 1px 0 #5D1727, 1px 1px 0 #5D1727, 0 2px 3px rgba(0,0,0,0.4);
+      margin-bottom: 6px;
+    }
+
+    .sticker-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.66rem;
+      color: #4F1620;
+      background: rgba(255, 255, 255, 0.82);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 800;
+    }
+
+    /* 睡眠 / 血壓 / 用藥互動小卡 */
+    .sleep-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 6px 0;
+    }
+
+    .sleep-grid label {
+      font-size: 0.72rem;
+      color: var(--text-sub);
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sleep-grid input {
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 16px;
+      width: 100%;
+    }
+
+    .btn-submit-card {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-submit-card.warn-btn {
+      background: var(--accent);
+    }
+
+    /* 手機聊天室底部輸入列 */
+    .mobile-chat-footer {
+      border-top: 1px solid var(--border);
+      padding: 7px 10px;
+      background: #FCF9F4;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .reply-target-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: #E8F1EA;
+      border: 1px solid #B5D0BC;
+      border-left: 3.5px solid var(--primary);
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      color: var(--primary-dark);
+    }
+
+    .reply-target-banner.active {
+      display: flex;
+    }
+
+    .btn-cancel-reply {
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      font-weight: 800;
+      cursor: pointer;
+      padding: 2px 6px;
+      font-size: 0.8rem;
+    }
+
+    .quick-meals-bar {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .quick-meals-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .meal-chip {
+      background: var(--bg-oat);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-camera {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chat-input {
+      flex: 1;
+      height: 40px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-size: 16px; /* 防止 iOS Safari 自動縮放 */
+      background: #FFFFFF;
+      outline: none;
+      min-width: 0;
+    }
+
+    .chat-input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-send {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ---------------- 分頁 2：身體數值・慢性病・用藥設定頁 ---------------- */
+    .scroll-page-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .mobile-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .card-section-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .live-badge {
+      font-size: 0.68rem;
+      color: var(--primary-dark);
+      background: #E5EFE8;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .medical-badge {
+      font-size: 0.68rem;
+      color: var(--danger);
+      background: var(--danger-bg);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      border: 1px solid #FECACA;
+    }
+
+    .input-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .input-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.3fr;
+      gap: 6px;
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-box label {
+      font-size: 0.74rem;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .field-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .field-input-wrap input, .field-box select, .med-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--bg-main);
+      outline: none;
+    }
+
+    .med-input {
+      font-weight: 500;
+      font-size: 15px;
+    }
+
+    .unit-suffix {
+      position: absolute;
+      right: 9px;
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      pointer-events: none;
+    }
+
+    .bmi-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #F6F3EC;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #E8E0D0;
+    }
+
+    .bmi-number {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .bmi-pill {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-weight: 800;
+      background: #E2EFE5;
+      color: var(--primary-dark);
+    }
+
+    .nutrition-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .nutri-item {
+      background: var(--bg-main);
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1px solid #ECE5D8;
+    }
+
+    .nutri-item.highlight-cal {
+      background: #FCF3EE;
+      border-color: #F3D5C8;
+    }
+
+    .nutri-item.highlight-veg {
+      background: #EBF3ED;
+      border-color: #CFE2D4;
+    }
+
+    .nutri-label {
+      font-size: 0.71rem;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .nutri-val {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .chip-select-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .health-chip {
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+    }
+
+    .health-chip.selected {
+      background: #FEE2E2;
+      border-color: #EF4444;
+      color: #991B1B;
+      font-weight: 800;
+    }
+
+    .health-chip.allergy-chip.selected {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+      color: #92400E;
+      font-weight: 800;
+    }
+
+    .health-chip.med-chip.selected {
+      background: #EDE9FE;
+      border-color: #8B5CF6;
+      color: #5B21B6;
+      font-weight: 800;
+    }
+
+    .schedule-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .sched-pill {
+      background: var(--bg-oat);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 4px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    /* ---------------- 分頁 3：資料庫與學理推理 ---------------- */
+    .db-summary-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .summary-kpi {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 11px;
+    }
+
+    .summary-kpi-label {
+      font-size: 0.71rem;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .summary-kpi-val {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 2px;
+    }
+
+    .record-card-mobile {
+      background: #FAF8F4;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 0.81rem;
+      line-height: 1.5;
+    }
+
+    .reasoning-box {
+      background: #FFFFFF;
+      border-left: 3.5px solid var(--primary);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      color: #2A2825;
+      margin-top: 6px;
+    }
+
+    .reasoning-box.warn {
+      background: #FEF2F2;
+      border-left-color: #DC2626;
+    }
+
+    .db-subtabs {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .db-subtab {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .db-subtab.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .cuisine-filter-bar {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .cuisine-btn {
+      padding: 4px 9px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cuisine-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+    }
+
+    .log-table th, .log-table td {
+      border: 1px solid var(--border);
+      padding: 6px 7px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .log-table th {
+      background: var(--bg-oat);
+      font-weight: 800;
+    }
+
+    .cite-card {
+      background: #F9F7F2;
+      border: 1px solid #E5DEC9;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      margin-bottom: 7px;
+    }
+
+    /* ================= 底部原生手機 Tab 導覽列 ================= */
+    .mobile-bottom-nav {
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .nav-tab-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 0;
+      cursor: pointer;
+      color: var(--text-sub);
+      position: relative;
+    }
+
+    .nav-tab-item.active {
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .nav-tab-icon {
+      font-size: 1.25rem;
+      line-height: 1.1;
+    }
+
+    .nav-tab-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 1px;
+      right: 22%;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 99px;
+    }
+
+    /* ================= 照片辨識確認彈窗（手機底部抽屜式） ================= */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 29, 27, 0.55);
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 100;
+    }
+
+    .modal-mask.show {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--bg-card);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 -8px 28px rgba(0,0,0,0.18);
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .photo-preview-box {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 11px;
+      margin: 8px 0;
+      border: 1.5px solid var(--border);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+
+    .preset-opt {
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      padding: 7px 8px;
+      border-radius: 9px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .preset-opt.active {
+      background: #E8F2EA;
+      border-color: var(--primary);
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-shell">
+    <!-- 頂部精巧阿嬤狀態列 -->
+    <header class="mobile-header">
+      <input type="file" id="grandmaAvatarInput" accept="image/*" hidden onchange="handleCustomGrandmaPhoto(event)" />
+      <div class="header-top-row">
+        <div class="grandma-mini-avatar" onclick="document.getElementById('grandmaAvatarInput').click()" title="點此更換阿嬤插圖">
+          <img
+            id="grandmaMainImg"
+            src="阿嬤.jpg"
+            alt="台灣阿嬤"
+            onerror="handleGrandmaImgFallback(this)"
+          />
+        </div>
+        <div class="header-info">
+          <div class="header-title-line">
+            <h1>👵 阿嬤覺得你餓</h1>
+            <div class="header-kpi-pills" onclick="switchMobileTab('profile')">
+              <span class="mini-kpi-pill">BMI <span id="headerBmiText">20.6</span></span>
+              <span class="mini-kpi-pill cal">每餐 <span id="headerCalText">615</span>卡</span>
+            </div>
+          </div>
+          <div class="grandma-ticker" id="grandmaSpeechBubble">
+            「乖孫啊～點右下角可設定<strong>身高體重與慢性病用藥</strong>，在這裡傳照片或打字阿嬤都會幫你上網算熱量喔！」
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 中央三大分頁工作區 -->
+    <main class="mobile-pages">
+      <!-- ==================== 分頁 1：阿嬤餐桌聊天室 ==================== -->
+      <section class="page-panel active" id="pageChat">
+        <div class="chat-quick-bar">
+          <button class="top-pill-btn" onclick="triggerScheduledCare('breakfast')">🌅 08:00早餐(問睡眠)</button>
+          <button class="top-pill-btn" onclick="triggerScheduledCare('lunch')">☀️ 12:00午餐(問吃藥/血壓)</button>
+          <button class="top-pill-btn" onclick="triggerScheduledCare('dinner')">🌙 17:00晚餐提醒</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <footer class="mobile-chat-footer">
+          <div class="reply-target-banner" id="replyTargetBanner">
+            <span id="replyTargetText">↩️ 正在回覆訊息...</span>
+            <button class="btn-cancel-reply" onclick="cancelReplyTarget()">✕</button>
+          </div>
+
+          <div class="quick-meals-bar">
+            <button class="meal-chip" onclick="quickTextMeal('一碗大腸麵線加一個肉圓配一盤燙青菜')">🇹🇼 麵線+肉圓+青菜</button>
+            <button class="meal-chip" onclick="quickTextMeal('刈包配四神湯和無糖豆漿')">🇹🇼 刈包+四神湯+豆漿</button>
+            <button class="meal-chip" onclick="quickTextMeal('西班牙海鮮燉飯配烤布蕾')">🌐 聯網查新料理</button>
+            <button class="meal-chip" onclick="quickTextMeal('日式豚骨拉麵加溏心蛋和兩盤燙青菜')">🇯🇵 拉麵+雙青菜</button>
+          </div>
+
+          <div class="input-row">
+            <input type="file" id="mealPhotoInput" accept="image/*" hidden onchange="onPhotoFileChosen(event)" />
+            <button class="btn-camera" onclick="document.getElementById('mealPhotoInput').click()" title="傳餐點照片">📷</button>
+            <input
+              type="text"
+              id="chatTextInput"
+              class="chat-input"
+              placeholder="輸入所有食物（例：滷肉飯加燙青菜）..."
+              onkeydown="if(event.key==='Enter') handleSendText()"
+            />
+            <button class="btn-send" onclick="handleSendText()">傳送</button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- ==================== 分頁 2：身體數值・慢性病・用藥・定時提醒 ==================== -->
+      <section class="page-panel" id="pageProfile">
+        <div class="scroll-page-body">
+          <!-- 身體數值與即時計算 -->
+          <div class="mobile-card">
+            <div class="card-section-title">
+              <span>📏 身體數值・立即算每餐需求</span>
+              <span class="live-badge">即時同步</span>
+            </div>
+
+            <div class="input-grid-2">
+              <div class="field-box">
+                <label for="heightInput">身高</label>
+                <div class="field-input-wrap">
+                  <input type="number" id="heightInput" value="162" min="100" max="230" step="0.5" oninput="recalculateAll(true)" />
+                  <span class="unit-suffix">cm</span>
+                </div>
+              </div>
+              <div class="field-box">
+                <label for="weightInput">體重</label>
+                <div class="field-input-wrap">
+                  <input type="number" id="weightInput" value="54" min="25" max="250" step="0.5" oninput="recalculateAll(true)" />
+                  <span class="unit-suffix">kg</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="input-grid-3">
+              <div class="field-box">
+                <label for="ageInput">年齡</label>
+                <div class="field-input-wrap">
+                  <input type="number" id="ageInput" value="22" min="10" max="100" oninput="recalculateAll(true)" />
+                  <span class="unit-suffix">歲</span>
+                </div>
+              </div>
+              <div class="field-box">
+                <label for="genderSelect">性別</label>
+                <select id="genderSelect" onchange="recalculateAll(true)">
+                  <option value="female" selected>女性</option>
+                  <option value="male">男性</option>
+                </select>
+              </div>
+              <div class="field-box">
+                <label for="activitySelect">活動量</label>
+                <select id="activitySelect" onchange="recalculateAll(true)">
+                  <option value="1.2">久坐讀書</option>
+                  <option value="1.375" selected>日常通勤</option>
+                  <option value="1.55">運動/實習</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="bmi-banner">
+              <div>
+                <div style="font-size:0.71rem;color:var(--text-sub);font-weight:700;">即時 BMI 指數</div>
+                <div class="bmi-number" id="bmiDisplay">20.6</div>
+              </div>
+              <div style="text-align:right;">
+                <span class="bmi-pill" id="bmiStatusBadge">標準健康體位</span>
+                <div style="font-size:0.71rem;color:var(--text-sub);margin-top:3px;">每日總需 <strong><span id="tdeeDisplay">1845</span> kcal</strong></div>
+              </div>
+            </div>
+
+            <div class="nutrition-grid">
+              <div class="nutri-item highlight-cal">
+                <div class="nutri-label">🍚 每餐建議熱量</div>
+                <div class="nutri-val" id="mealCalDisplay">615 kcal</div>
+              </div>
+              <div class="nutri-item">
+                <div class="nutri-label">🥚 每餐蛋白質</div>
+                <div class="nutri-val" id="mealProteinDisplay">23 g</div>
+              </div>
+              <div class="nutri-item">
+                <div class="nutri-label">🍠 每餐碳水上限</div>
+                <div class="nutri-val" id="mealCarbsDisplay">82 g</div>
+              </div>
+              <div class="nutri-item highlight-veg">
+                <div class="nutri-label">🥬 每餐青菜目標</div>
+                <div class="nutri-val">2 份 (約1碗)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 慢性疾病(可打字) / 過敏 / 近期用藥 -->
+          <div class="mobile-card">
+            <div class="card-section-title">
+              <span>🩺 慢性疾病・過敏・近期用藥</span>
+              <span class="medical-badge">連動飲食禁忌</span>
+            </div>
+
+            <div class="field-box">
+              <label>1. 慢性疾病（點選或打字輸入，12:00 午餐會問高血壓測量）</label>
+              <div class="chip-select-group" id="chronicDiseaseGroup">
+                <span class="health-chip" data-val="高血壓" onclick="toggleHealthChip(this, 'diseases')">高血壓</span>
+                <span class="health-chip" data-val="糖尿病" onclick="toggleHealthChip(this, 'diseases')">糖尿病</span>
+                <span class="health-chip" data-val="高血脂" onclick="toggleHealthChip(this, 'diseases')">高血脂</span>
+                <span class="health-chip" data-val="慢性腎臟病" onclick="toggleHealthChip(this, 'diseases')">慢性腎臟病</span>
+                <span class="health-chip" data-val="痛風/高尿酸" onclick="toggleHealthChip(this, 'diseases')">痛風</span>
+                <span class="health-chip" data-val="胃食道逆流" onclick="toggleHealthChip(this, 'diseases')">胃食道逆流</span>
+              </div>
+              <input
+                type="text"
+                id="customDiseaseInput"
+                class="med-input"
+                placeholder="✍️ 打字輸入其他慢性病（例：貧血、脂肪肝）..."
+                oninput="updateCustomHealthInputs()"
+              />
+            </div>
+
+            <div class="field-box">
+              <label>2. 藥物／食物過敏</label>
+              <div class="chip-select-group" id="allergyGroup">
+                <span class="health-chip allergy-chip" data-val="海鮮/蝦蟹" onclick="toggleHealthChip(this, 'allergies')">海鮮/蝦蟹</span>
+                <span class="health-chip allergy-chip" data-val="花生/堅果" onclick="toggleHealthChip(this, 'allergies')">花生/堅果</span>
+                <span class="health-chip allergy-chip" data-val="牛奶/乳製品" onclick="toggleHealthChip(this, 'allergies')">牛奶/乳製品</span>
+                <span class="health-chip allergy-chip" data-val="麩質/小麥" onclick="toggleHealthChip(this, 'allergies')">麩質/小麥</span>
+                <span class="health-chip allergy-chip" data-val="蛋類" onclick="toggleHealthChip(this, 'allergies')">蛋類</span>
+              </div>
+              <input
+                type="text"
+                id="customAllergyInput"
+                class="med-input"
+                placeholder="✍️ 其他過敏原（例：芒果、盤尼西林）..."
+                oninput="updateCustomHealthInputs()"
+              />
+            </div>
+
+            <div class="field-box">
+              <label>3. 近期服用之藥物（12:00 午餐會提醒按時服藥）</label>
+              <div class="chip-select-group" id="medicationGroup">
+                <span class="health-chip med-chip" data-val="降血壓藥(ACEI/ARB)" onclick="toggleHealthChip(this, 'medications')">降血壓藥</span>
+                <span class="health-chip med-chip" data-val="降血糖藥(Metformin)" onclick="toggleHealthChip(this, 'medications')">降血糖藥</span>
+                <span class="health-chip med-chip" data-val="抗凝血劑(Warfarin)" onclick="toggleHealthChip(this, 'medications')">抗凝血劑</span>
+                <span class="health-chip med-chip" data-val="降血脂藥(Statin)" onclick="toggleHealthChip(this, 'medications')">降血脂藥</span>
+              </div>
+              <input
+                type="text"
+                id="customMedInput"
+                class="med-input"
+                placeholder="✍️ 其他近期用藥（例：抗生素、鐵劑）..."
+                oninput="updateCustomHealthInputs()"
+              />
+            </div>
+          </div>
+
+          <!-- 固定定時提醒排程 -->
+          <div class="mobile-card">
+            <div class="card-section-title">
+              <span>⏰ 阿嬤固定三餐關心排程</span>
+              <button class="live-badge" style="border:none;cursor:pointer;" id="notifyPermBtn" onclick="requestSysNotify()">開啟系統通知</button>
+            </div>
+            <div class="schedule-pills">
+              <div class="sched-pill" onclick="switchMobileTab('chat'); triggerScheduledCare('breakfast')">
+                🌅 08:00 早餐<br><small style="color:var(--primary-dark);">＋問睡眠</small>
+              </div>
+              <div class="sched-pill" onclick="switchMobileTab('chat'); triggerScheduledCare('lunch')">
+                ☀️ 12:00 午餐<br><small style="color:var(--accent);">＋問吃藥/血壓</small>
+              </div>
+              <div class="sched-pill" onclick="switchMobileTab('chat'); triggerScheduledCare('dinner')">
+                🌙 17:00 晚餐<br><small style="color:var(--text-sub);">提醒吃晚餐</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 分頁 3：資料庫與實證學理推理 ==================== -->
+      <section class="page-panel" id="pageDatabase">
+        <div class="scroll-page-body">
+          <div class="db-summary-strip">
+            <div class="summary-kpi">
+              <div class="summary-kpi-label">累積評估紀錄</div>
+              <div class="summary-kpi-val" id="kpiTotalRecords">0 筆</div>
+            </div>
+            <div class="summary-kpi">
+              <div class="summary-kpi-label">平均單餐熱量</div>
+              <div class="summary-kpi-val" id="kpiAvgCal">0 kcal</div>
+            </div>
+            <div class="summary-kpi">
+              <div class="summary-kpi-label">平均單餐蔬菜</div>
+              <div class="summary-kpi-val" id="kpiAvgVeg">0 份</div>
+            </div>
+            <div class="summary-kpi">
+              <div class="summary-kpi-label">需改善／警示次數</div>
+              <div class="summary-kpi-val" id="kpiRiskCount" style="color:var(--danger);">0 次</div>
+            </div>
+          </div>
+
+          <!-- 每次輸入紀錄與實證學理推理 -->
+          <div class="mobile-card">
+            <div class="card-section-title">
+              <span>🗂️ 每次輸入整理＆實證學理推理</span>
+              <div style="display:flex;gap:5px;">
+                <button class="live-badge" style="border:none;cursor:pointer;" onclick="exportDatabaseCSV()">⬇️ 匯出CSV</button>
+                <button class="medical-badge" style="cursor:pointer;" onclick="clearAllDatabaseRecords()">清空</button>
+              </div>
+            </div>
+            <div id="dbMobileRecordsList">
+              <p style="text-align:center;color:var(--text-sub);font-size:0.8rem;padding:16px 0;">
+                目前尚無紀錄！請到「💬 聊天室」輸入食物或傳照片。
+              </p>
+            </div>
+          </div>
+
+          <!-- 內建台式傳統＆全球料理庫與實證學理 -->
+          <div class="mobile-card">
+            <div class="card-section-title">
+              <span>🇹🇼🌍 料理資料庫＆臨床實證依據</span>
+            </div>
+
+            <div class="db-subtabs">
+              <button class="db-subtab active" onclick="switchSubKnowledge('kb-world-food', this)">1. 台味＆全球料理庫</button>
+              <button class="db-subtab" onclick="switchSubKnowledge('kb-formula', this)">2. 熱量BMI公式</button>
+              <button class="db-subtab" onclick="switchSubKnowledge('kb-drug', this)">3. 疾病用藥實證</button>
+            </div>
+
+            <div id="kb-world-food" class="kb-panel">
+              <div class="cuisine-filter-bar">
+                <button class="cuisine-btn active" onclick="filterWorldCuisine('全部', this)">全部</button>
+                <button class="cuisine-btn" onclick="filterWorldCuisine('台灣傳統料理', this)">🇹🇼 台灣傳統</button>
+                <button class="cuisine-btn" onclick="filterWorldCuisine('台式家常/中式', this)">🥢 台式家常</button>
+                <button class="cuisine-btn" onclick="filterWorldCuisine('日式', this)">🇯🇵 日式</button>
+                <button class="cuisine-btn" onclick="filterWorldCuisine('韓式', this)">🇰🇷 韓式</button>
+                <button class="cuisine-btn" onclick="filterWorldCuisine('東南亞/印度', this)">🇹🇭🇻🇳🇮🇳 東南亞</button>
+                <button class="cuisine-btn" onclick="filterWorldCuisine('美式/歐陸', this)">🇺🇸🇫🇷 美歐</button>
+                <button class="cuisine-btn" onclick="filterWorldCuisine('義式/地中海', this)">🇮🇹🇬🇷 義式地中海</button>
+                <button class="cuisine-btn" onclick="filterWorldCuisine('網路即時檢索', this)">🌐 聯網快取</button>
+              </div>
+              <input
+                type="text"
+                id="worldFoodSearchInput"
+                class="med-input"
+                style="margin-bottom:8px;"
+                placeholder="🔍 搜尋料理（例：肉圓、刈包、拉麵）..."
+                oninput="renderWorldFoodCatalog()"
+              />
+              <div style="overflow-x:auto;max-height:280px;">
+                <table class="log-table">
+                  <thead>
+                    <tr>
+                      <th>菜系</th>
+                      <th>料理名稱</th>
+                      <th>熱量</th>
+                      <th>蛋白/碳水/蔬</th>
+                      <th>特性備註</th>
+                    </tr>
+                  </thead>
+                  <tbody id="worldFoodCatalogTbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="kb-formula" class="kb-panel" style="display:none;">
+              <div class="cite-card">
+                <strong>① BMI 分級（衛福部國健署 HPA 指引）：</strong>過輕 <strong>&lt; 18.5</strong>、健康體位 <strong>18.5–23.9</strong>、過重 <strong>24.0–26.9</strong>、肥胖 <strong>&ge; 27.0</strong>。
+              </div>
+              <div class="cite-card">
+                <strong>② Mifflin-St Jeor 公式（1990, AJCN）：</strong>男性 $\text{BMR}=10W+6.25H-5A+5$；女性 $\text{BMR}=10W+6.25H-5A-161$，乘以活動係數得出 TDEE；合併高血脂／脂肪肝／肥胖時單餐目標調降 <strong>12%</strong>。
+              </div>
+              <div class="cite-card">
+                <strong>③ 衛福部 DRIs 第八版：</strong>蛋白質佔 <strong>15–16%</strong>（腎臟病調為 <strong>12%</strong>）、碳水 <strong>50–55%</strong>（糖尿病調為 <strong>45%</strong>）；每餐至少 <strong>2 份蔬菜</strong>（約 1 碗熟青菜）。
+              </div>
+            </div>
+
+            <div id="kb-drug" class="kb-panel" style="display:none;">
+              <div class="cite-card"><strong>高血壓 / ACEI・ARB（AHA/ACC & DASH）：</strong>居家血壓目標 &lt; 130/80 mmHg；單餐鈉限制 &lt; 800 mg，忌喝麵線羹湯與拉麵濃湯。</div>
+              <div class="cite-card"><strong>糖尿病 / Metformin（ADA 標準）：</strong>糯米與勾芡（油飯、粽子、肉圓皮）為高 GI，採「先菜 ➔ 再肉 ➔ 最後澱粉」進食順序。</div>
+              <div class="cite-card"><strong>痛風（ACR 指引）與 CKD（KDIGO）：</strong>久燉肉湯（麻油雞、薑母鴨）與內臟海鮮高普林高磷，務必只吃料不喝湯。</div>
+              <div class="cite-card"><strong>Warfarin 與 Statin（FDA 藥物安全）：</strong>Warfarin 需固定定量攝取深綠蔬菜（維生素 K）；Statin 嚴禁併食葡萄柚／柚子。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部手機原生導覽列 -->
+    <nav class="mobile-bottom-nav">
+      <button class="nav-tab-item active" id="navChat" onclick="switchMobileTab('chat')">
+        <span class="nav-tab-icon">💬</span>
+        <span class="nav-tab-label">阿嬤聊天室</span>
+      </button>
+      <button class="nav-tab-item" id="navProfile" onclick="switchMobileTab('profile')">
+        <span class="nav-tab-icon">👵</span>
+        <span class="nav-tab-label">身體與用藥</span>
+      </button>
+      <button class="nav-tab-item" id="navDatabase" onclick="switchMobileTab('database')">
+        <span class="nav-badge" id="dbRecordBadge">0</span>
+        <span class="nav-tab-icon">📊</span>
+        <span class="nav-tab-label">資料庫＆學理</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 手機底部抽屜式照片確認彈窗 -->
+  <div class="modal-mask" id="photoModal" onclick="if(event.target===this) this.classList.remove('show')">
+    <div class="modal-sheet">
+      <h3 style="font-size:1rem;">📸 阿嬤戴老花眼鏡看這張照片！</h3>
+      <img id="modalPreviewImg" class="photo-preview-box" alt="餐點預覽" />
+      <label style="font-size:0.75rem;font-weight:800;color:var(--primary-dark);display:block;margin-bottom:4px;">
+        🔍 列出照片中所有食物（用「加、配」分開，逐項上網換算熱量）：
+      </label>
+      <input
+        type="text"
+        id="photoFoodDescInput"
+        class="med-input"
+        style="background:#FFFFFF;font-weight:700;"
+        placeholder="例如：一碗大腸麵線加一個肉圓配燙青菜..."
+      />
+      <div class="preset-grid" id="presetGrid">
+        <div class="preset-opt" data-desc="一碗大腸麵線加一個肉圓配一盤燙青菜" onclick="applyPhotoPreset(this)">
+          <strong>🇹🇼 麵線＋肉圓＋青菜</strong><br><small style="color:var(--text-sub);">3項食物逐一算熱量</small>
+        </div>
+        <div class="preset-opt" data-desc="台式刈包配四神湯和兩盤燙青菜" onclick="applyPhotoPreset(this)">
+          <strong>🇹🇼 刈包＋四神湯＋青菜</strong><br><small style="color:var(--text-sub);">3項食物營養分析</small>
+        </div>
+        <div class="preset-opt" data-desc="嘉義火雞肉飯配一盤燙青菜和滷蛋" onclick="applyPhotoPreset(this)">
+          <strong>🇹🇼 雞肉飯＋青菜＋滷蛋</strong><br><small style="color:var(--text-sub);">家常均衡組合</small>
+        </div>
+        <div class="preset-opt" data-desc="日式豚骨拉麵加溏心蛋" onclick="applyPhotoPreset(this)">
+          <strong>🇯🇵 日式豚骨拉麵＋蛋</strong><br><small style="color:var(--text-sub);">日式料理組合</small>
+        </div>
+      </div>
+      <button class="btn-submit-card" onclick="confirmPhotoEvaluation()">確認食物，上網換算熱量並評估！</button>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      height: 162,
+      weight: 54,
+      age: 22,
+      gender: 'female',
+      activity: 1.375,
+      bmi: 20.6,
+      tdee: 1845,
+      mealCal: 615,
+      mealProtein: 23,
+      mealCarbs: 82,
+      mealVeg: 2.0,
+      diseases: [],
+      customDisease: '',
+      allergies: [],
+      customAllergy: '',
+      medications: [],
+      customMed: '',
+      currentGrandmaSrc: '阿嬤.jpg',
+      records: [],
+      triggeredSlotsToday: {},
+      replyingTo: null
+    };
+
+    let tempUploadedDataUrl = null;
+    let profileSpeakTimer = null;
+    let selectedCuisineFilter = '全部';
+    let msgIdCounter = 1;
+
+    // 7 種當下情緒長輩圖／貼圖模板庫
+    const grandmaMoodStickers = {
+      worried_thin: {
+        pill: '😢 阿嬤好心疼・吃太少貼圖',
+        title: '🍲 乖孫愛吃飽 🍲',
+        quote: '瘦甲剩一支骨頭阿嬤會心疼！<br>三餐愛吃夠熱量、千萬別餓到<br>身體勇健才是阿嬤最大的福氣！',
+        theme: 'radial-gradient(circle at 25% 20%, #FFF3E0 0%, #FFCCBC 55%, #FF8A65 100%)',
+        icon: '🥺'
+      },
+      strict_alert: {
+        pill: '😱 阿嬤緊張碎念・建議改善飲食貼圖',
+        title: '⚠️ 飲食愛調整 ⚠️',
+        quote: '阿嬤幫你算好每一樣熱量囉！<br>太油太鹹跟禁忌食物愛改善一下<br>聽阿嬤的話、平安健康最重要！',
+        theme: 'radial-gradient(circle at 25% 20%, #FFEBEE 0%, #FFCDD2 52%, #EF5350 100%)',
+        icon: '🚨'
+      },
+      nagging_veg: {
+        pill: '🥬 阿嬤叮嚀夾菜・均衡飲食調整貼圖',
+        title: '🥦 呷肉愛配菜 🥦',
+        quote: '主食有夠但青菜蛋白質還要補！<br>多夾一盤燙青菜、排便順暢精神好<br>阿嬤永遠在餐桌邊替你把關！',
+        theme: 'radial-gradient(circle at 25% 20%, #E8F5E9 0%, #C8E6C9 55%, #81C784 100%)',
+        icon: '🥗'
+      },
+      proud_happy: {
+        pill: '🥰 阿嬤真歡喜・飲食無需改善貼圖',
+        title: '🌸 乖孫一級棒 🌸',
+        quote: '水喔！這餐全部加起來剛剛好<br>阿嬤看你顧好身體心裡真歡喜<br>繼續保持這樣均衡吃就對啦！',
+        theme: 'radial-gradient(circle at 25% 20%, #FFF8E1 0%, #F8BBD0 55%, #F06292 100%)',
+        icon: '👏'
+      },
+      sleep_care: {
+        pill: '🌅 早安問睡眠・早睏卡有眠貼圖',
+        title: '💤 早安睡飽飽 💤',
+        quote: '早安呀乖孫！昨晚有睏飽嘸？<br>不要一直熬夜滑手機、睡眠足精神好<br>起床記得吃頓營養早餐開啟好運氣！',
+        theme: 'radial-gradient(circle at 25% 20%, #EDE7F6 0%, #D1C4E9 55%, #9575CD 100%)',
+        icon: '🛌'
+      },
+      med_bp_care: {
+        pill: '💊 午餐叮嚀・按時吃藥量血壓貼圖',
+        title: '🩺 平安顧條條 🩺',
+        quote: '午安乖孫！吃飯配藥愛記牢<br>血壓定時量一下、阿嬤心裡卡踏實<br>身體健康萬事興、順心又如意！',
+        theme: 'radial-gradient(circle at 25% 20%, #E0F2F1 0%, #B2DFDB 55%, #4DB6AC 100%)',
+        icon: '💊'
+      },
+      warm_welcome: {
+        pill: '💖 阿嬤暖心問候・平安喜樂貼圖',
+        title: '🌺 平安喜樂 🌺',
+        quote: '出門在外打拚讀書辛苦了！<br>記得按時吃飯、多喝溫開水<br>阿嬤祝你健康平安每一天！',
+        theme: 'radial-gradient(circle at 25% 20%, #FFF7D6 0%, #FAD0C4 50%, #FF9A9E 100%)',
+        icon: '🪷'
+      }
+    };
+
+    const fallbackPurpleGrandmaSvg = `data:image/svg+xml;utf8,` + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+        <rect width="320" height="220" fill="#F2ECE1"/>
+        <rect x="245" y="10" width="38" height="65" fill="#D94A38" rx="3"/>
+        <text x="264" y="38" font-size="18" fill="#2B1810" text-anchor="middle" font-weight="bold">春</text>
+        <text x="264" y="62" font-size="18" fill="#2B1810" text-anchor="middle" font-weight="bold">聯</text>
+        <path d="M68 220 C75 148, 110 132, 160 132 C210 132, 245 148, 252 220 Z" fill="#8C4A9E"/>
+        <path d="M132 132 L160 165 L188 132 Z" fill="#A98274"/>
+        <ellipse cx="160" cy="84" rx="44" ry="48" fill="#F6D1B4"/>
+        <path d="M112 85 C106 38, 214 38, 208 85 C200 54, 180 48, 160 50 C140 48, 120 54, 112 85 Z" fill="#E3E6EA"/>
+        <circle cx="141" cy="84" r="14" stroke="#8C7B75" stroke-width="2.2" fill="rgba(255,255,255,0.2)"/>
+        <circle cx="179" cy="84" r="14" stroke="#8C7B75" stroke-width="2.2" fill="rgba(255,255,255,0.2)"/>
+        <line x1="155" y1="84" x2="165" y2="84" stroke="#8C7B75" stroke-width="2.2"/>
+        <path d="M134 84 Q141 78 148 84" stroke="#3A322E" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <path d="M172 84 Q179 78 186 84" stroke="#3A322E" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <path d="M148 106 Q160 116 172 106" stroke="#B85B48" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+    `);
+
+    function handleGrandmaImgFallback(imgEl) {
+      if (imgEl.src !== fallbackPurpleGrandmaSvg) {
+        imgEl.src = fallbackPurpleGrandmaSvg;
+        state.currentGrandmaSrc = fallbackPurpleGrandmaSvg;
+        updateAllChatAvatars();
+      }
+    }
+
+    function handleCustomGrandmaPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        state.currentGrandmaSrc = e.target.result;
+        document.getElementById('grandmaMainImg').src = state.currentGrandmaSrc;
+        updateAllChatAvatars();
+        appendGrandmaMsg(
+          '哎唷～換上這張照片看起來更親切了捏！乖孫今天吃哪幾樣好料，快打字或傳照片給阿嬤逐一上網算熱量！',
+          '',
+          'proud_happy'
+        );
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateAllChatAvatars() {
+      document.querySelectorAll('.grandma-chat-avatar-img').forEach(img => {
+        img.src = state.currentGrandmaSrc;
+      });
+    }
+
+    // ==================== 台式傳統料理＆全球料理完整資料庫 ====================
+    const worldFoodDatabase = [
+      // 🇹🇼 台灣傳統料理
+      { cuisine: '台灣傳統料理', keys: ['滷肉飯', '魯肉飯', '肉燥飯'], name: '台式傳統滷肉飯', portion: '1 碗', cal: 460, protein: 12, carbs: 62, veg: 0, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: [], vitK: false, note: '五花肉滷汁高飽和脂高鈉、無青菜' },
+      { cuisine: '台灣傳統料理', keys: ['火雞肉飯', '嘉義雞肉飯', '雞肉飯'], name: '傳統火雞肉飯/雞肉飯', portion: '1 碗', cal: 410, protein: 18, carbs: 60, veg: 0.1, highSodium: true, highFat: false, purine: false, stickyHighGI: false, allergens: [], vitK: false, note: '雞絲較低脂，油蔥醬汁鈉略高' },
+      { cuisine: '台灣傳統料理', keys: ['焢肉飯', '爌肉飯', '腿庫飯'], name: '台式傳統焢肉飯', portion: '1 碗', cal: 690, protein: 24, carbs: 74, veg: 0.4, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: [], vitK: false, note: '三層肥肉飽和脂肪極高、高鈉' },
+      { cuisine: '台灣傳統料理', keys: ['大腸麵線', '蚵仔麵線', '麵線糊', '麵線'], name: '台式大腸/蚵仔麵線', portion: '1 大碗', cal: 420, protein: 15, carbs: 66, veg: 0.1, highSodium: true, highFat: true, purine: true, stickyHighGI: true, allergens: ['海鮮/蝦蟹', '麩質/小麥'], vitK: false, note: '勾芡高GI、高鈉、內臟海鮮高普林' },
+      { cuisine: '台灣傳統料理', keys: ['彰化肉圓', '清蒸肉圓', '肉圓'], name: '台灣傳統肉圓', portion: '1 顆', cal: 380, protein: 11, carbs: 56, veg: 0.2, highSodium: true, highFat: true, purine: false, stickyHighGI: true, allergens: [], vitK: false, note: '地瓜粉皮高GI、甜辣醬高鈉' },
+      { cuisine: '台灣傳統料理', keys: ['割包', '刈包', '虎咬豬'], name: '台式傳統刈包', portion: '1 個', cal: 480, protein: 17, carbs: 52, veg: 0.3, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: ['花生/堅果', '麩質/小麥'], vitK: false, note: '含花生糖粉(堅果過敏原)與五花肉高脂' },
+      { cuisine: '台灣傳統料理', keys: ['筒仔米糕', '米糕', '油飯'], name: '台式米糕/傳統油飯', portion: '1 份', cal: 490, protein: 13, carbs: 72, veg: 0.1, highSodium: true, highFat: true, purine: false, stickyHighGI: true, allergens: [], vitK: false, note: '糯米高升糖(GI>85)、麻油拌炒油脂高' },
+      { cuisine: '台灣傳統料理', keys: ['南部粽', '北部粽', '肉粽', '粽子'], name: '傳統台式肉粽', portion: '1 顆', cal: 510, protein: 15, carbs: 68, veg: 0.1, highSodium: true, highFat: true, purine: false, stickyHighGI: true, allergens: ['花生/堅果', '蛋類'], vitK: false, note: '糯米難消化高GI、常含花生與鹹蛋黃' },
+      { cuisine: '台灣傳統料理', keys: ['台式炒米粉', '新竹米粉', '炒米粉'], name: '台式肉燥炒米粉', portion: '1 盤', cal: 430, protein: 12, carbs: 64, veg: 0.4, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: [], vitK: false, note: '吸油量高、蛋白質與青菜偏少' },
+      { cuisine: '台灣傳統料理', keys: ['麻醬麵'], name: '台式傳統麻醬麵', portion: '1 碗', cal: 520, protein: 15, carbs: 68, veg: 0.2, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: ['麩質/小麥', '花生/堅果'], vitK: false, note: '芝麻醬熱量密度高、缺蛋白質青菜' },
+      { cuisine: '台灣傳統料理', keys: ['燒餅油條', '油條', '燒餅'], name: '傳統燒餅夾油條', portion: '1 套', cal: 530, protein: 11, carbs: 58, veg: 0, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: ['麩質/小麥'], vitK: false, note: '高溫油炸反式脂肪與飽和脂極高' },
+      { cuisine: '台灣傳統料理', keys: ['鹹豆漿'], name: '傳統台式鹹豆漿', portion: '1 碗', cal: 210, protein: 13, carbs: 14, veg: 0.2, highSodium: true, highFat: false, purine: true, stickyHighGI: false, allergens: ['海鮮/蝦蟹'], vitK: false, note: '植物蛋白佳，但菜脯蝦皮鈉偏高' },
+      { cuisine: '台灣傳統料理', keys: ['傳統飯糰', '糯米飯糰', '紫米飯糰'], name: '傳統糯米飯糰', portion: '1 顆', cal: 540, protein: 14, carbs: 76, veg: 0.1, highSodium: true, highFat: true, purine: false, stickyHighGI: true, allergens: ['蛋類'], vitK: false, note: '糯米高GI＋油條高脂' },
+      { cuisine: '台灣傳統料理', keys: ['蘿蔔糕', '菜頭粿'], name: '台式香煎蘿蔔糕', portion: '2 片', cal: 290, protein: 5, carbs: 46, veg: 0.2, highSodium: true, highFat: true, purine: false, stickyHighGI: true, allergens: [], vitK: false, note: '純澱粉為主、缺乏蛋白質與纖維' },
+      { cuisine: '台灣傳統料理', keys: ['蔥抓餅', '蔥油餅', '蛋餅'], name: '台式蔥抓餅/蛋餅', portion: '1 份', cal: 390, protein: 11, carbs: 46, veg: 0.1, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: ['麩質/小麥', '蛋類'], vitK: false, note: '層層抹油煎製、飽和脂肪偏高' },
+      { cuisine: '台灣傳統料理', keys: ['蚵仔煎'], name: '夜市傳統蚵仔煎', portion: '1 盤', cal: 520, protein: 16, carbs: 58, veg: 0.5, highSodium: true, highFat: true, purine: true, stickyHighGI: false, allergens: ['海鮮/蝦蟹', '蛋類'], vitK: false, note: '太白粉勾芡高GI、海山醬高鈉' },
+      { cuisine: '台灣傳統料理', keys: ['炸臭豆腐', '臭豆腐'], name: '台式炸臭豆腐', portion: '1 份', cal: 530, protein: 19, carbs: 36, veg: 0.5, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: [], vitK: false, note: '油炸吸油高脂、泡菜醬汁鈉極高' },
+      { cuisine: '台灣傳統料理', keys: ['四神湯'], name: '傳統四神湯(豬腸薏仁)', portion: '1 碗', cal: 240, protein: 12, carbs: 26, veg: 0, highSodium: true, highFat: false, purine: true, stickyHighGI: false, allergens: [], vitK: false, note: '豬腸屬內臟類高普林高膽固醇' },
+      { cuisine: '台灣傳統料理', keys: ['麻油雞', '薑母鴨', '羊肉爐'], name: '麻油雞/薑母鴨', portion: '1 碗', cal: 560, protein: 28, carbs: 14, veg: 0.3, highSodium: true, highFat: true, purine: true, stickyHighGI: false, allergens: [], vitK: false, note: '高普林濃湯、高油脂與米酒' },
+      { cuisine: '台灣傳統料理', keys: ['三杯雞'], name: '台式熱炒三杯雞', portion: '1 份', cal: 450, protein: 28, carbs: 14, veg: 0.2, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: [], vitK: false, note: '麻油醬油糖收汁，鈉含量與油脂偏高' },
+      { cuisine: '台灣傳統料理', keys: ['貢丸湯', '魚丸湯', '肉羹湯'], name: '台式貢丸湯/肉羹湯', portion: '1 碗', cal: 210, protein: 9, carbs: 18, veg: 0.1, highSodium: true, highFat: true, purine: false, stickyHighGI: true, allergens: ['海鮮/蝦蟹'], vitK: false, note: '加工丸類含高鈉與無機磷' },
+      { cuisine: '台灣傳統料理', keys: ['芋頭酥', '菠蘿麵包', '豆花'], name: '台式傳統糕點/甜豆花', portion: '1 份', cal: 340, protein: 7, carbs: 48, veg: 0, highSodium: false, highFat: true, purine: false, stickyHighGI: true, allergens: ['麩質/小麥', '牛奶/乳製品'], vitK: false, note: '精緻糖與烘焙奶油含量高' },
+      { cuisine: '台灣傳統料理', keys: ['珍珠奶茶', '珍奶', '奶茶', '含糖飲料', '紅茶', '汽水'], name: '台式手搖珍奶/含糖飲', portion: '1 杯', cal: 320, protein: 2, carbs: 62, veg: 0, highSodium: false, highFat: true, purine: false, stickyHighGI: true, allergens: ['牛奶/乳製品'], vitK: false, note: '精製糖超標、易造成餐後血糖飆升' },
+
+      // 🥢 台式家常 / 中式餐桌
+      { cuisine: '台式家常/中式', keys: ['炸排骨便當', '排骨便當', '炸雞腿便當', '雞腿便當', '便當'], name: '台式主菜便當', portion: '1 份', cal: 760, protein: 26, carbs: 94, veg: 0.6, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: ['麩質/小麥'], vitK: false, note: '高鈉(>1100mg)、高飽和脂肪' },
+      { cuisine: '台式家常/中式', keys: ['紅燒牛肉麵', '牛肉麵'], name: '紅燒牛肉麵', portion: '1 大碗', cal: 680, protein: 32, carbs: 82, veg: 0.3, highSodium: true, highFat: true, purine: true, stickyHighGI: false, allergens: ['麩質/小麥'], vitK: false, note: '極高鈉(>1600mg)、高普林湯頭' },
+      { cuisine: '台式家常/中式', keys: ['小籠包', '湯包', '港式飲茶', '燒賣'], name: '中式小籠包/港點', portion: '1 籠(8顆)', cal: 520, protein: 20, carbs: 58, veg: 0.2, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: ['麩質/小麥'], vitK: false, note: '油脂與精緻麵皮比例較高' },
+      { cuisine: '台式家常/中式', keys: ['水餃', '鍋貼'], name: '水餃/鍋貼', portion: '10 顆', cal: 550, protein: 18, carbs: 68, veg: 0.4, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: ['麩質/小麥'], vitK: false, note: '高鈉、碳水與油脂偏高' },
+      { cuisine: '台式家常/中式', keys: ['陽春麵', '乾麵', '湯麵', '擔仔麵'], name: '陽春麵/乾麵', portion: '1 碗', cal: 440, protein: 12, carbs: 72, veg: 0.3, highSodium: true, highFat: false, purine: false, stickyHighGI: false, allergens: ['麩質/小麥'], vitK: false, note: '高鈉醬汁/湯頭、蛋白質較少' },
+      { cuisine: '台式家常/中式', keys: ['兩盤燙青菜', '雙青菜', '兩樣青菜'], name: '雙份深綠燙青菜', portion: '2 盤', cal: 110, protein: 4, carbs: 10, veg: 2.2, highSodium: false, highFat: false, purine: false, stickyHighGI: false, allergens: [], vitK: true, note: '高纖、富鉀離子與維生素K' },
+      { cuisine: '台式家常/中式', keys: ['燙青菜', '炒青菜', '青菜', '高麗菜', '空心菜', '地瓜葉', '菠菜', '花椰菜'], name: '家常炒/燙青菜', portion: '1 盤', cal: 55, protein: 2, carbs: 5, veg: 1.2, highSodium: false, highFat: false, purine: false, stickyHighGI: false, allergens: [], vitK: true, note: '高膳食纖維、維生素K來源' },
+      { cuisine: '台式家常/中式', keys: ['半碗白飯', '半碗飯'], name: '半碗白飯', portion: '半碗', cal: 130, protein: 2.5, carbs: 29, veg: 0, highSodium: false, highFat: false, purine: false, stickyHighGI: false, allergens: [], vitK: false, note: '適量化澱粉攝取' },
+      { cuisine: '台式家常/中式', keys: ['白飯', '糙米飯', '地瓜飯'], name: '米飯主食', portion: '1 碗', cal: 260, protein: 5, carbs: 58, veg: 0, highSodium: false, highFat: false, purine: false, stickyHighGI: false, allergens: [], vitK: false, note: '白飯高GI；糙米富B群纖維' },
+      { cuisine: '台式家常/中式', keys: ['無糖豆漿', '豆漿'], name: '無糖豆漿', portion: '1 瓶(400ml)', cal: 140, protein: 14, carbs: 6, veg: 0, highSodium: false, highFat: false, purine: false, stickyHighGI: false, allergens: [], vitK: false, note: '優質植物性蛋白、低GI' },
+      { cuisine: '台式家常/中式', keys: ['水煮蛋', '茶葉蛋', '滷蛋', '荷包蛋', '溏心蛋', '蛋'], name: '雞蛋(水煮/茶葉/滷蛋)', portion: '1 顆', cal: 80, protein: 7, carbs: 1, veg: 0, highSodium: false, highFat: false, purine: false, stickyHighGI: false, allergens: ['蛋類'], vitK: false, note: '完整必需胺基酸來源' },
+      { cuisine: '台式家常/中式', keys: ['煎鮭魚', '煎魚', '鯖魚', '清蒸魚'], name: '家常煎魚/蒸魚', portion: '1 片', cal: 220, protein: 21, carbs: 0, veg: 0, highSodium: false, highFat: false, purine: false, stickyHighGI: false, allergens: ['海鮮/蝦蟹'], vitK: false, note: '富含Omega-3抗發炎' },
+      { cuisine: '台式家常/中式', keys: ['三角飯糰', '御飯糰'], name: '超商三角飯糰', portion: '1 個', cal: 215, protein: 4.5, carbs: 42, veg: 0, highSodium: false, highFat: false, purine: false, stickyHighGI: false, allergens: [], vitK: false, note: '精緻澱粉為主、缺蛋白質青菜' },
+
+      // 🇯🇵 日式料理
+      { cuisine: '日式', keys: ['豚骨拉麵', '味噌拉麵', '醬油拉麵', '日式拉麵', '拉麵'], name: '日式豚骨/味噌拉麵', portion: '1 大碗', cal: 750, protein: 28, carbs: 85, veg: 0.3, highSodium: true, highFat: true, purine: true, stickyHighGI: false, allergens: ['麩質/小麥'], vitK: false, note: '湯頭鈉含量極高(>2000mg)' },
+      { cuisine: '日式', keys: ['握壽司', '生魚片', '刺身', '壽司'], name: '日式綜合握壽司', portion: '8 貫', cal: 460, protein: 22, carbs: 68, veg: 0.1, highSodium: true, highFat: false, purine: true, stickyHighGI: false, allergens: ['海鮮/蝦蟹'], vitK: false, note: '低脂高蛋白，醋飯含糖且生魚含普林' },
+      { cuisine: '日式', keys: ['親子丼', '牛丼', '豬排丼', '天丼', '丼飯'], name: '日式親子丼/牛丼', portion: '1 碗', cal: 670, protein: 27, carbs: 92, veg: 0.4, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: ['蛋類', '麩質/小麥'], vitK: false, note: '醬汁偏甜鹹、白飯份量多' },
+      { cuisine: '日式', keys: ['烏龍麵', '蕎麥麵'], name: '日式湯烏龍/蕎麥麵', portion: '1 碗', cal: 420, protein: 14, carbs: 74, veg: 0.3, highSodium: true, highFat: false, purine: false, stickyHighGI: false, allergens: ['麩質/小麥'], vitK: false, note: '低脂易消化，湯汁鈉含量較高' },
+      { cuisine: '日式', keys: ['日式咖哩飯', '咖哩飯'], name: '日式咖哩豬排/雞肉飯', portion: '1 盤', cal: 790, protein: 24, carbs: 105, veg: 0.6, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: ['麩質/小麥'], vitK: false, note: '咖哩塊油脂與精製澱粉高' },
+
+      // 🇰🇷 韓式料理
+      { cuisine: '韓式', keys: ['石鍋拌飯', '韓式拌飯'], name: '韓式石鍋拌飯', portion: '1 碗', cal: 650, protein: 22, carbs: 90, veg: 1.5, highSodium: true, highFat: false, purine: false, stickyHighGI: false, allergens: ['蛋類'], vitK: true, note: '含多種拌菜(1.5份蔬)，辣醬鈉高' },
+      { cuisine: '韓式', keys: ['部隊鍋', '泡菜鍋', '韓式豆腐鍋'], name: '韓式部隊鍋/泡菜鍋', portion: '1 鍋', cal: 780, protein: 30, carbs: 72, veg: 1.2, highSodium: true, highFat: true, purine: true, stickyHighGI: false, allergens: ['麩質/小麥', '牛奶/乳製品'], vitK: false, note: '加工火腿起司與湯底極高鈉高磷' },
+      { cuisine: '韓式', keys: ['海鮮煎餅', '泡菜煎餅'], name: '韓式海鮮煎餅', portion: '半張', cal: 430, protein: 14, carbs: 46, veg: 0.5, highSodium: true, highFat: true, purine: true, stickyHighGI: false, allergens: ['海鮮/蝦蟹', '麩質/小麥', '蛋類'], vitK: false, note: '煎炸用油多、含海鮮過敏原' },
+      { cuisine: '韓式', keys: ['韓式炸雞'], name: '韓式洋釀/起司炸雞', portion: '4 塊', cal: 640, protein: 32, carbs: 38, veg: 0, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: ['麩質/小麥', '花生/堅果'], vitK: false, note: '高油高糖醬汁、無蔬菜' },
+
+      // 🇹🇭🇻🇳🇮🇳 東南亞 / 印度料理
+      { cuisine: '東南亞/印度', keys: ['泰式打拋豬', '打拋豬飯', '打拋豬'], name: '泰式打拋豬飯', portion: '1 盤', cal: 720, protein: 26, carbs: 86, veg: 0.4, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: ['蛋類'], vitK: false, note: '魚露重鹹高鈉、絞肉油脂高' },
+      { cuisine: '東南亞/印度', keys: ['泰式綠咖哩', '綠咖哩雞'], name: '泰式綠咖哩雞飯', portion: '1 份', cal: 740, protein: 25, carbs: 88, veg: 0.5, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: [], vitK: false, note: '椰漿含較高飽和脂肪酸' },
+      { cuisine: '東南亞/印度', keys: ['泰式奶茶', '泰奶'], name: '泰式奶茶', portion: '1 杯', cal: 310, protein: 3, carbs: 54, veg: 0, highSodium: false, highFat: true, purine: false, stickyHighGI: true, allergens: ['牛奶/乳製品'], vitK: false, note: '煉乳與精製糖含量極高' },
+      { cuisine: '東南亞/印度', keys: ['越式牛肉河粉', '越南河粉', '生牛肉河粉', '河粉'], name: '越式牛肉河粉', portion: '1 大碗', cal: 520, protein: 28, carbs: 72, veg: 1.0, highSodium: true, highFat: false, purine: true, stickyHighGI: false, allergens: [], vitK: false, note: '清爽低脂、附九層塔豆芽' },
+      { cuisine: '東南亞/印度', keys: ['印度雞肉咖哩', '印度咖哩', '烤餅', '饢餅'], name: '印度雞肉咖哩配烤餅', portion: '1 份', cal: 760, protein: 30, carbs: 84, veg: 0.5, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: ['麩質/小麥', '牛奶/乳製品'], vitK: false, note: '奶油與香料醬汁熱量密度高' },
+
+      // 🇺🇸🇫🇷 美式 / 歐陸西餐
+      { cuisine: '美式/歐陸', keys: ['夏威夷生魚飯', 'poke bowl', '波奇碗'], name: '夏威夷生魚飯 (Poké Bowl)', portion: '1 碗', cal: 520, protein: 28, carbs: 64, veg: 1.5, highSodium: false, highFat: false, purine: true, stickyHighGI: false, allergens: ['海鮮/蝦蟹'], vitK: true, note: '高蛋白、富Omega-3與毛豆蔬果' },
+      { cuisine: '美式/歐陸', keys: ['美式漢堡', '起司漢堡', '牛肉漢堡', '漢堡'], name: '美式牛肉起司漢堡', portion: '1 個', cal: 580, protein: 28, carbs: 46, veg: 0.3, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: ['麩質/小麥', '牛奶/乳製品'], vitK: false, note: '高飽和脂肪、高鈉、蔬菜極少' },
+      { cuisine: '美式/歐陸', keys: ['炸薯條', '薯條'], name: '美式炸薯條', portion: '1 中份', cal: 340, protein: 4, carbs: 44, veg: 0, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: [], vitK: false, note: '油炸高鈉澱粉' },
+      { cuisine: '美式/歐陸', keys: ['嫩煎牛排', '牛排', '菲力牛排', '沙朗牛排'], name: '歐陸嫩煎牛排', portion: '6 oz', cal: 460, protein: 38, carbs: 4, veg: 0.5, highSodium: false, highFat: true, purine: true, stickyHighGI: false, allergens: [], vitK: false, note: '高生物價蛋白與血基質鐵' },
+      { cuisine: '美式/歐陸', keys: ['凱撒沙拉', '雞肉沙拉', '沙拉'], name: '歐式烤雞凱撒沙拉', portion: '1 大盆', cal: 380, protein: 26, carbs: 18, veg: 2.2, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: ['蛋類', '牛奶/乳製品', '麩質/小麥'], vitK: true, note: '蔬菜充足(2.2份)' },
+      { cuisine: '美式/歐陸', keys: ['牛奶', '拿鐵', '鮮奶', '優格'], name: '鮮奶/拿鐵乳製品', portion: '1 杯', cal: 150, protein: 8, carbs: 12, veg: 0, highSodium: false, highFat: false, purine: false, stickyHighGI: false, allergens: ['牛奶/乳製品'], vitK: false, note: '富鈣質，服藥需間隔2小時' },
+
+      // 🇮🇹🇬🇷 義式 / 地中海料理
+      { cuisine: '義式/地中海', keys: ['義大利肉醬麵', '番茄肉醬麵', '義大利麵', '白醬義大利麵', '青醬義大利麵'], name: '義式肉醬義大利麵', portion: '1 盤', cal: 640, protein: 24, carbs: 84, veg: 0.6, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: ['麩質/小麥', '牛奶/乳製品'], vitK: false, note: '碳水高、起司肉醬鈉脂偏高' },
+      { cuisine: '義式/地中海', keys: ['瑪格麗特披薩', '夏威夷披薩', '披薩', '比薩'], name: '義式薄皮披薩', portion: '3 片', cal: 690, protein: 27, carbs: 78, veg: 0.4, highSodium: true, highFat: true, purine: false, stickyHighGI: false, allergens: ['麩質/小麥', '牛奶/乳製品'], vitK: false, note: '高鈉、高飽和脂肪、精緻麵粉' },
+      { cuisine: '義式/地中海', keys: ['希臘沙拉', '地中海沙拉'], name: '地中海希臘沙拉', portion: '1 碗', cal: 240, protein: 8, carbs: 12, veg: 2.0, highSodium: false, highFat: false, purine: false, stickyHighGI: false, allergens: ['牛奶/乳製品'], vitK: true, note: '單元不飽和脂肪酸護心、高纖' },
+      { cuisine: '義式/地中海', keys: ['義式燉飯', '海鮮燉飯', '松露燉飯'], name: '義式海鮮/奶油燉飯', portion: '1 盤', cal: 680, protein: 24, carbs: 82, veg: 0.4, highSodium: true, highFat: true, purine: true, stickyHighGI: false, allergens: ['海鮮/蝦蟹', '牛奶/乳製品'], vitK: false, note: '奶油與高湯吸收度高、鈉脂偏高' }
+    ];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedRecords();
+      loadCachedWebFoods();
+      recalculateAll(false);
+      renderWorldFoodCatalog();
+
+      triggerDailyFirstGreetingWithSleep();
+      startFixedReminderScheduler();
+    });
+
+    function nowTimeStr() {
+      return new Date().toTimeString().slice(0, 5);
+    }
+
+    function todayDateKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function nowFullDateTimeStr() {
+      const d = new Date();
+      return `${d.getMonth() + 1}/${d.getDate()} ${d.toTimeString().slice(0, 5)}`;
+    }
+
+    // ==================== 手機底部三大分頁切換 ====================
+    function switchMobileTab(tabKey) {
+      document.querySelectorAll('.page-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab-item').forEach(b => b.classList.remove('active'));
+
+      if (tabKey === 'chat') {
+        document.getElementById('pageChat').classList.add('active');
+        document.getElementById('navChat').classList.add('active');
+      } else if (tabKey === 'profile') {
+        document.getElementById('pageProfile').classList.add('active');
+        document.getElementById('navProfile').classList.add('active');
+      } else if (tabKey === 'database') {
+        document.getElementById('pageDatabase').classList.add('active');
+        document.getElementById('navDatabase').classList.add('active');
+        renderDatabaseMobileList();
+        renderWorldFoodCatalog();
+      }
+    }
+
+    // ==================== 個別訊息回覆（Quote Reply）功能 ====================
+    function setReplyTarget(msgId, senderLabel, plainSnippet) {
+      state.replyingTo = {
+        id: msgId,
+        sender: senderLabel,
+        snippet: plainSnippet.slice(0, 48) + (plainSnippet.length > 48 ? '...' : '')
+      };
+      const banner = document.getElementById('replyTargetBanner');
+      document.getElementById('replyTargetText').innerHTML =
+        `↩️ 回覆 <strong>${state.replyingTo.sender}</strong>：「${state.replyingTo.snippet}」`;
+      banner.classList.add('active');
+      document.getElementById('chatTextInput').focus();
+    }
+
+    function cancelReplyTarget() {
+      state.replyingTo = null;
+      document.getElementById('replyTargetBanner').classList.remove('active');
+    }
+
+    // 阿嬤每天第一次的關心（必包含詢問睡眠如何）
+    function triggerDailyFirstGreetingWithSleep() {
+      const todayKey = todayDateKey();
+      const lastGreetedDate = localStorage.getItem('grandma_first_greeting_date');
+
+      const sleepCard = `
+        <div class="inline-card">
+          <div style="font-size:0.8rem;font-weight:800;color:var(--primary-dark);">🌙 今日首問・昨晚睡眠作息紀錄</div>
+          <div class="sleep-grid">
+            <label>昨晚幾點入睡
+              <input type="time" class="bed-time" value="00:30" />
+            </label>
+            <label>今早幾點起床
+              <input type="time" class="wake-time" value="07:30" />
+            </label>
+          </div>
+          <button class="btn-submit-card" onclick="submitSleepToGrandma(this)">跟阿嬤回報睡眠情形</button>
+        </div>
+      `;
+
+      if (lastGreetedDate !== todayKey) {
+        localStorage.setItem('grandma_first_greeting_date', todayKey);
+        appendGrandmaMsg(
+          `乖孫早安呀！今天第一眼看到你，阿嬤最掛心的就是你有沒有睡好～<strong>你昨晚睡眠如何？幾點才睡、今早幾點起床？</strong><br>先跟阿嬤說說睡眠情形，吃飯時不管你輸入<strong>幾樣食物</strong>或<strong>新料理</strong>，阿嬤都會<strong>逐一上網檢索換算每項熱量</strong>，再告訴你需不需要改善飲食選擇！`,
+          sleepCard,
+          'sleep_care'
+        );
+      } else {
+        appendGrandmaMsg(
+          `乖孫回來啦！手機版更好滑囉～不管你輸入幾道食物，阿嬤都會<strong>一項一項上網換算熱量</strong>並附上情緒長輩貼圖，所有紀錄都會整理在右下角「<strong>📊 資料庫＆學理</strong>」裡！`,
+          sleepCard,
+          'sleep_care'
+        );
+      }
+    }
+
+    // 固定排程關心：[08:00 早餐+睡眠] [12:00 午餐+用藥/高血壓測量] [17:00 晚餐]
+    function triggerScheduledCare(slot) {
+      if (slot === 'breakfast') {
+        const sleepCard = `
+          <div class="inline-card">
+            <div style="font-size:0.8rem;font-weight:800;color:var(--primary-dark);">🌅 08:00 早餐與睡眠關心卡</div>
+            <div class="sleep-grid">
+              <label>昨晚幾點入睡
+                <input type="time" class="bed-time" value="00:30" />
+              </label>
+              <label>今早幾點起床
+                <input type="time" class="wake-time" value="07:30" />
+              </label>
+            </div>
+            <button class="btn-submit-card" onclick="submitSleepToGrandma(this)">回報睡眠時間給阿嬤</button>
+          </div>
+        `;
+        appendGrandmaMsg(
+          `⏰ <strong>【08:00 早餐提醒】</strong><br>乖孫早安！早上八點囉，先跟阿嬤說<strong>昨晚睡眠如何</strong>？早餐記得吃夠 <strong>${state.mealCal} kcal</strong> 和 <strong>${state.mealProtein}g 蛋白質</strong>喔！`,
+          sleepCard,
+          'sleep_care'
+        );
+        sendSysNotification('🌅 08:00 阿嬤提醒吃早餐', '乖孫早安！昨晚睡眠如何？記得吃頓營養早餐喔～');
+      } else if (slot === 'lunch') {
+        const allDiseases = getAllDiseasesText().join(' ');
+        const hasHypertension = allDiseases.includes('高血壓');
+        const medList = getAllMedsText();
+        const hasMeds = medList.length > 0;
+
+        let lunchConcernLines = [];
+        let interactiveWidgets = '';
+
+        if (hasMeds) {
+          lunchConcernLines.push(
+            `💊 <strong>用藥提醒：</strong>你有填近期在吃「<strong>${medList.join('、')}</strong>」，<strong>中午的藥有沒有記得配溫開水按時服用？</strong>`
+          );
+          interactiveWidgets += `
+            <div class="inline-card" style="margin-top:7px;">
+              <div style="font-size:0.8rem;font-weight:800;color:#5B21B6;">💊 午餐用藥確認（${medList.join('、')}）</div>
+              <div style="display:flex;gap:6px;margin-top:6px;">
+                <button class="btn-submit-card" onclick="confirmLunchMedication(this, true)">✅ 已按時服藥</button>
+                <button class="btn-submit-card warn-btn" onclick="confirmLunchMedication(this, false)">⚠️ 還沒吃，現在吃</button>
+              </div>
+            </div>
+          `;
+        } else {
+          lunchConcernLines.push(
+            `💊 <strong>用藥關心：</strong>若本身有需按時服用的藥物（可至「👵 身體與用藥」設定），<strong>中午飯前後記得配溫白開水吃藥</strong>喔！`
+          );
+        }
+
+        if (hasHypertension) {
+          lunchConcernLines.push(
+            `🩺 <strong>高血壓測量關心：</strong>你有<strong>高血壓</strong>，<strong>今天血壓有沒有記得測量？</strong>快填給阿嬤看！`
+          );
+          interactiveWidgets += `
+            <div class="inline-card" style="margin-top:7px;">
+              <div style="font-size:0.8rem;font-weight:800;color:var(--danger);">🩺 高血壓今日量測（目標 &lt; 130/80 mmHg）</div>
+              <div class="sleep-grid">
+                <label>收縮壓 (高壓)
+                  <input type="number" class="sbp-input" value="126" min="70" max="240" />
+                </label>
+                <label>舒張壓 (低壓)
+                  <input type="number" class="dbp-input" value="78" min="40" max="150" />
+                </label>
+              </div>
+              <button class="btn-submit-card" onclick="submitBloodPressureToGrandma(this)">回報血壓數值給阿嬤</button>
+            </div>
+          `;
+        } else {
+          lunchConcernLines.push(
+            `🩺 <strong>血壓關心：</strong>若有高血壓病史，中午休息也別忘了量一下血壓、飲食少喝鹹湯喔！`
+          );
+        }
+
+        appendGrandmaMsg(
+          `⏰ <strong>【12:00 午餐提醒】</strong><br>中午十二點囉！準時吃午餐（目標約 <strong>${state.mealCal} kcal</strong> 與 <strong>2 份青菜</strong>）。<br>${lunchConcernLines.join('<br>')}`,
+          interactiveWidgets,
+          'med_bp_care'
+        );
+        sendSysNotification('☀️ 12:00 阿嬤提醒吃午餐', '中午囉！記得吃午餐、按時吃藥，有高血壓別忘了量血壓！');
+      } else if (slot === 'dinner') {
+        appendGrandmaMsg(
+          `⏰ <strong>【17:00 晚餐提醒】</strong><br>傍晚五點囉！晚餐建議控制在 <strong>${state.mealCal} kcal</strong> 左右，<strong>多夾兩份深綠色青菜、少油炸少重鹹</strong>，吃完拍張照或打字跟阿嬤說你吃了什麼！`,
+          '',
+          'nagging_veg'
+        );
+        sendSysNotification('🌙 17:00 阿嬤提醒吃晚餐', `傍晚五點囉！晚餐記得吃約 ${state.mealCal} kcal 與 2 份青菜～`);
+      }
+    }
+
+    function confirmLunchMedication(btn, taken) {
+      const card = btn.closest('.inline-card');
+      card.querySelectorAll('button').forEach(b => b.disabled = true);
+      const meds = getAllMedsText().join('、') || '常規藥物';
+
+      if (taken) {
+        appendUserMsg(`阿嬤我有乖乖吃藥！今天的「<strong>${meds}</strong>」已經配溫白開水服用了。`);
+        addRecordToDatabase({
+          time: nowFullDateTimeStr(),
+          source: '12:00 用藥確認',
+          content: `已按時服用：${meds}`,
+          cal: 0,
+          targetCal: state.mealCal,
+          protein: 0,
+          carbs: 0,
+          veg: 0,
+          hasRisk: false,
+          profileSnapshot: `BMI ${state.bmi}｜用藥：${meds}`,
+          reasoningList: [`【臨床給藥順從性推理｜WHO 慢性病照護實證】個案於午間餐期按時服用「${meds}」，穩定血中藥物治療濃度（Therapeutic Window），降低併發症風險。`]
+        });
+        setTimeout(() => {
+          appendGrandmaMsg(
+            `真乖！有按時吃藥阿嬤就放心一大半了～記得<strong>吃藥後不要馬上喝濃茶、咖啡或葡萄柚汁</strong>，午餐也要好好吃均衡喔！`,
+            '',
+            'proud_happy'
+          );
+        }, 320);
+      } else {
+        appendUserMsg(`哎呀謝謝阿嬤提醒，我剛剛差點忘記吃「<strong>${meds}</strong>」，現在馬上去配溫開水吃！`);
+        addRecordToDatabase({
+          time: nowFullDateTimeStr(),
+          source: '12:00 用藥提醒',
+          content: `經提醒後補服藥物：${meds}`,
+          cal: 0,
+          targetCal: state.mealCal,
+          protein: 0,
+          carbs: 0,
+          veg: 0,
+          hasRisk: true,
+          profileSnapshot: `BMI ${state.bmi}｜用藥：${meds}`,
+          reasoningList: [`【用藥漏服風險攔截推理】透過定時餐期提示避免「${meds}」漏服，維持藥物動力學穩定。`]
+        });
+        setTimeout(() => {
+          appendGrandmaMsg(
+            `好加在阿嬤有問你！快去倒一杯<strong>溫白開水</strong>把藥吃下去，配著午餐吃才不會傷胃喔！`,
+            '',
+            'med_bp_care'
+          );
+        }, 320);
+      }
+    }
+
+    function submitBloodPressureToGrandma(btn) {
+      const card = btn.closest('.inline-card');
+      const sbp = parseInt(card.querySelector('.sbp-input').value, 10);
+      const dbp = parseInt(card.querySelector('.dbp-input').value, 10);
+      if (!sbp || !dbp) return;
+
+      btn.disabled = true;
+      btn.textContent = '已回報血壓 ✓';
+      appendUserMsg(`阿嬤我有記得量血壓！今天測出來是 <strong>${sbp} / ${dbp} mmHg</strong>。`);
+
+      const isHigh = sbp >= 130 || dbp >= 80;
+      const isCrisis = sbp >= 160 || dbp >= 100;
+      let mood = 'proud_happy';
+      let reply = '';
+      let bpReason = '';
+
+      if (isCrisis) {
+        mood = 'strict_alert';
+        reply = `哎唷喂呀！血壓飆到 <span class="hl-alert">${sbp}/${dbp} mmHg</span> 太高了啦！！先坐下來休息 10 分鐘再重測一次，<strong>中午千萬不能吃鹹便當跟喝湯</strong>，有不舒服一定要去看醫生！`;
+        bpReason = `【高血壓急症警戒推理｜AHA/ACC 指引】血壓 ${sbp}/${dbp} mmHg 達第二期高血壓以上（≥140/90 或 ≥160/100 mmHg），需立即靜坐複測並嚴格控鈉。`;
+      } else if (isHigh) {
+        mood = 'strict_alert';
+        reply = `哎唷～血壓 <span class="hl-num">${sbp}/${dbp} mmHg</span> 稍微偏高捏（標準要控制在 <strong>130/80 mmHg 以下</strong>）！今天午餐<strong>多吃高鉀的燙青菜、滷汁跟湯都不要喝</strong>，記得按時吃藥喔！`;
+        bpReason = `【第一期高血壓調控推理｜AHA/ACC & 台灣高血壓指引】居家血壓 ${sbp}/${dbp} mmHg 超過理想目標 130/80 mmHg；建議執行 DASH 得舒低鈉飲食。`;
+      } else {
+        mood = 'proud_happy';
+        reply = `水喔！血壓 <span class="hl-good">${sbp}/${dbp} mmHg</span> 控制得非常標準捏！繼續保持喔！`;
+        bpReason = `【理想血壓維持推理｜台灣高血壓學會 722 原則】測量值 ${sbp}/${dbp} mmHg 符合成人居家血壓控制目標（<130/80 mmHg）。`;
+      }
+
+      addRecordToDatabase({
+        time: nowFullDateTimeStr(),
+        source: '12:00 血壓量測',
+        content: `居家血壓：${sbp} / ${dbp} mmHg`,
+        cal: 0,
+        targetCal: state.mealCal,
+        protein: 0,
+        carbs: 0,
+        veg: 0,
+        hasRisk: isHigh,
+        profileSnapshot: `BMI ${state.bmi}｜病史：${getAllDiseasesText().join('、') || '高血壓監測'}`,
+        reasoningList: [bpReason]
+      });
+
+      setTimeout(() => appendGrandmaMsg(reply, '', mood), 350);
+    }
+
+    function startFixedReminderScheduler() {
+      setInterval(() => {
+        const nowStr = nowTimeStr();
+        const dateKey = todayDateKey();
+        const slotKey = `${dateKey}_${nowStr}`;
+
+        if (state.triggeredSlotsToday[slotKey]) return;
+
+        if (nowStr === '08:00') {
+          state.triggeredSlotsToday[slotKey] = true;
+          triggerScheduledCare('breakfast');
+        } else if (nowStr === '12:00') {
+          state.triggeredSlotsToday[slotKey] = true;
+          triggerScheduledCare('lunch');
+        } else if (nowStr === '17:00') {
+          state.triggeredSlotsToday[slotKey] = true;
+          triggerScheduledCare('dinner');
+        }
+      }, 15000);
+    }
+
+    function requestSysNotify() {
+      if (!('Notification' in window)) {
+        alert('此瀏覽器不支援系統通知，但畫面會在 08:00、12:00、17:00 自動跳出阿嬤提醒喔！');
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        if (perm === 'granted') {
+          const btn = document.getElementById('notifyPermBtn');
+          btn.textContent = '已開啟 ✓';
+          sendSysNotification('阿嬤已開啟定時關心！', '每天 08:00 早餐(問睡眠)、12:00 午餐(問吃藥/血壓)、17:00 晚餐準時提醒。');
+        }
+      });
+    }
+
+    function sendSysNotification(title, body) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, { body });
+      }
+    }
+
+    function switchSubKnowledge(panelId, btnEl) {
+      document.querySelectorAll('.kb-panel').forEach(p => p.style.display = 'none');
+      document.querySelectorAll('.db-subtab').forEach(t => t.classList.remove('active'));
+      document.getElementById(panelId).style.display = 'block';
+      btnEl.classList.add('active');
+    }
+
+    function filterWorldCuisine(cuisineName, btnEl) {
+      selectedCuisineFilter = cuisineName;
+      document.querySelectorAll('.cuisine-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      renderWorldFoodCatalog();
+    }
+
+    function renderWorldFoodCatalog() {
+      const tbody = document.getElementById('worldFoodCatalogTbody');
+      if (!tbody) return;
+      const keyword = (document.getElementById('worldFoodSearchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = worldFoodDatabase.filter(item => {
+        const matchCuisine = selectedCuisineFilter === '全部' || item.cuisine === selectedCuisineFilter;
+        const matchKey = !keyword ||
+          item.name.toLowerCase().includes(keyword) ||
+          item.cuisine.toLowerCase().includes(keyword) ||
+          item.keys.some(k => k.toLowerCase().includes(keyword));
+        return matchCuisine && matchKey;
+      });
+
+      tbody.innerHTML = filtered.map(f => `
+        <tr>
+          <td><span style="background:var(--bg-oat);padding:2px 5px;border-radius:5px;font-weight:800;font-size:0.68rem;white-space:nowrap;">${f.cuisine}</span></td>
+          <td><strong>${f.name}</strong></td>
+          <td><strong>${f.cal}</strong></td>
+          <td>${f.protein}g / ${f.carbs}g / ${f.veg}份</td>
+          <td style="font-size:0.71rem;">${f.note}</td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleHealthChip(el, category) {
+      el.classList.toggle('selected');
+      const val = el.dataset.val;
+      const arr = state[category];
+      const idx = arr.indexOf(val);
+      if (idx === -1) arr.push(val);
+      else arr.splice(idx, 1);
+
+      recalculateAll(false);
+    }
+
+    function updateCustomHealthInputs() {
+      state.customDisease = document.getElementById('customDiseaseInput').value.trim();
+      state.customAllergy = document.getElementById('customAllergyInput').value.trim();
+      state.customMed = document.getElementById('customMedInput').value.trim();
+      recalculateAll(false);
+    }
+
+    function getAllDiseasesText() {
+      const list = [...state.diseases];
+      if (state.customDisease) list.push(state.customDisease);
+      return list;
+    }
+
+    function getAllMedsText() {
+      const list = [...state.medications];
+      if (state.customMed) list.push(state.customMed);
+      return list;
+    }
+
+    function recalculateAll(announceInChat) {
+      const h = parseFloat(document.getElementById('heightInput').value);
+      const w = parseFloat(document.getElementById('weightInput').value);
+      const age = parseInt(document.getElementById('ageInput').value, 10);
+      const gender = document.getElementById('genderSelect').value;
+      const activity = parseFloat(document.getElementById('activitySelect').value);
+
+      if (!h || !w || h < 80 || w < 20) return;
+
+      state.height = h;
+      state.weight = w;
+      state.age = age || 22;
+      state.gender = gender;
+      state.activity = activity;
+
+      const hMeter = h / 100;
+      const bmi = +(w / (hMeter * hMeter)).toFixed(1);
+      const bmr = 10 * w + 6.25 * h - 5 * state.age + (gender === 'male' ? 5 : -161);
+      const tdee = Math.round(bmr * activity);
+
+      const allDiseases = getAllDiseasesText().join(' ');
+      const hasDiabetes = allDiseases.includes('糖尿病') || allDiseases.includes('血糖');
+      const hasLipidOrFattyLiver = allDiseases.includes('高血脂') || allDiseases.includes('脂肪肝') || bmi >= 27;
+      const hasKidney = allDiseases.includes('腎');
+
+      let calFactor = 1.0;
+      if (hasLipidOrFattyLiver) calFactor = 0.88;
+      if (bmi < 18.5) calFactor = 1.1;
+
+      const mealCal = Math.round((tdee / 3) * calFactor);
+      const proteinRatio = hasKidney ? 0.12 : 0.16;
+      const carbsRatio = hasDiabetes ? 0.45 : 0.54;
+
+      const mealProtein = Math.round((mealCal * proteinRatio) / 4);
+      const mealCarbs = Math.round((mealCal * carbsRatio) / 4);
+
+      state.bmi = bmi;
+      state.tdee = tdee;
+      state.mealCal = mealCal;
+      state.mealProtein = mealProtein;
+      state.mealCarbs = mealCarbs;
+
+      // 同步更新頂部手機狀態列與分頁 2 數值
+      document.getElementById('headerBmiText').textContent = bmi;
+      document.getElementById('headerCalText').textContent = mealCal;
+      document.getElementById('bmiDisplay').textContent = bmi;
+      document.getElementById('tdeeDisplay').textContent = tdee;
+      document.getElementById('mealCalDisplay').textContent = `${mealCal} kcal`;
+      document.getElementById('mealProteinDisplay').textContent = `${mealProtein} g`;
+      document.getElementById('mealCarbsDisplay').textContent = `${mealCarbs} g`;
+
+      const badge = document.getElementById('bmiStatusBadge');
+      if (bmi < 18.5) {
+        badge.textContent = '體重過輕 (<18.5)';
+        badge.style.background = '#FCECE6';
+        badge.style.color = '#C85A32';
+      } else if (bmi < 24) {
+        badge.textContent = '健康體位 (18.5-23.9)';
+        badge.style.background = '#E2EFE5';
+        badge.style.color = '#37503D';
+      } else {
+        badge.textContent = '體位過重/肥胖 (≥24)';
+        badge.style.background = '#FEF3DC';
+        badge.style.color = '#9E6B14';
+      }
+
+      const bubble = document.getElementById('grandmaSpeechBubble');
+      const dList = getAllDiseasesText();
+      if (dList.length > 0 || getAllMedsText().length > 0) {
+        bubble.innerHTML = `「阿嬤記住你的<strong>${dList.join('、') || '近期用藥'}</strong>囉！每餐熱量愛控制在 <strong>${mealCal} kcal</strong>，阿嬤會幫你把關！」`;
+      } else if (bmi < 18.5) {
+        bubble.innerHTML = `「哎唷喂！你 BMI 才 <strong>${bmi}</strong> 瘦巴巴的！每餐至少愛吃到 <strong>${mealCal} kcal</strong> 才長肉肉喔！」`;
+      } else {
+        bubble.innerHTML = `「乖孫啊～你 BMI <strong>${bmi}</strong>，輸入任何食物組合阿嬤都會<strong>逐項上網換算熱量</strong>，再告訴你要不要改善！」`;
+      }
+
+      if (announceInChat) {
+        clearTimeout(profileSpeakTimer);
+        profileSpeakTimer = setTimeout(() => {
+          const moodKey = bmi < 18.5 ? 'worried_thin' : (bmi >= 24 ? 'strict_alert' : 'proud_happy');
+          appendGrandmaMsg(
+            `乖孫啊，阿嬤看你更新身高 <strong>${h} cm</strong>、體重 <strong>${w} kg</strong>，BMI 是 <span class="hl-num">${bmi}</span>！你現在<strong>每一餐</strong>大概要吃到 <span class="hl-num">${mealCal} kcal</span>、蛋白質 <span class="hl-num">${mealProtein} g</span>、碳水不超過 <span class="hl-num">${mealCarbs} g</span>，還有至少 <span class="hl-good">2 份青菜</span>喔！`,
+            '',
+            moodKey
+          );
+        }, 1200);
+      }
+    }
+
+    function buildMoodStickerHtml(moodKey) {
+      const sticker = grandmaMoodStickers[moodKey] || grandmaMoodStickers.warm_welcome;
+      return `
+        <div class="mood-elder-sticker" style="background: ${sticker.theme};">
+          <div class="sticker-bg-decor">${sticker.icon}</div>
+          <div class="sticker-mood-pill">${sticker.pill}</div>
+          <div class="sticker-title">${sticker.title}</div>
+          <div class="sticker-quote">${sticker.quote}</div>
+          <div class="sticker-footer">
+            <span>👵 台灣阿嬤即時關心</span>
+            <span>認同請分享 🙏</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function appendGrandmaMsg(html, widgetHtml = '', moodKey = 'warm_welcome', replyQuote = null) {
+      const box = document.getElementById('chatMessages');
+      const row = document.createElement('div');
+      const msgId = `msg_${msgIdCounter++}`;
+      row.className = 'msg-row grandma';
+      row.id = msgId;
+
+      const stickerHtml = buildMoodStickerHtml(moodKey);
+      const plainText = html.replace(/<[^>]+>/g, '').trim();
+      const safeSnippet = plainText.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+      const quoteBlock = replyQuote
+        ? `<div class="quoted-msg-preview">↩️ 回覆 <strong>${replyQuote.sender}</strong>：「${replyQuote.snippet}」</div>`
+        : '';
+
+      row.innerHTML = `
+        <div class="msg-avatar">
+          <img class="grandma-chat-avatar-img" src="${state.currentGrandmaSrc}" alt="阿嬤" />
+        </div>
+        <div>
+          <div class="msg-bubble">
+            ${quoteBlock}
+            ${html}
+            ${widgetHtml}
+            ${stickerHtml}
+          </div>
+          <div class="msg-meta-bar">
+            <span>台灣阿嬤 · ${nowTimeStr()}</span>
+            <button class="btn-reply-msg" onclick="setReplyTarget('${msgId}', '台灣阿嬤', '${safeSnippet}')">↩️ 回覆</button>
+          </div>
+        </div>
+      `;
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+      return msgId;
+    }
+
+    function appendUserMsg(text, photoInfo = null, replyQuote = null) {
+      const box = document.getElementById('chatMessages');
+      const row = document.createElement('div');
+      const msgId = `msg_${msgIdCounter++}`;
+      row.className = 'msg-row user';
+      row.id = msgId;
+
+      const plainText = text.replace(/<[^>]+>/g, '').trim();
+      const safeSnippet = plainText.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+      const quoteBlock = replyQuote
+        ? `<div class="quoted-msg-preview">↩️ 回覆 <strong>${replyQuote.sender}</strong>：「${replyQuote.snippet}」</div>`
+        : '';
+
+      let photoBlock = '';
+      if (photoInfo && photoInfo.url) {
+        photoBlock = `
+          <div class="user-photo-card">
+            <img src="${photoInfo.url}" class="meal-photo-preview" alt="餐點照片" />
+            <div class="photo-caption-box">
+              <div>📸 <strong>辨識食物：</strong>${photoInfo.captionTitle}</div>
+              <div style="margin-top:2px;">📊 <strong>加總估算：</strong><strong>${photoInfo.cal} kcal</strong>｜蛋白 <strong>${photoInfo.protein}g</strong>｜碳水 <strong>${photoInfo.carbs}g</strong>｜蔬 <strong>${photoInfo.veg}份</strong></div>
+            </div>
+          </div>
+        `;
+      }
+
+      row.innerHTML = `
+        <div class="msg-avatar">🧑</div>
+        <div>
+          <div class="msg-bubble">
+            ${quoteBlock}
+            ${photoBlock}
+            <div>${text}</div>
+          </div>
+          <div class="msg-meta-bar">
+            <button class="btn-reply-msg" onclick="setReplyTarget('${msgId}', '我', '${safeSnippet}')">↩️ 回覆</button>
+            <span>${nowTimeStr()}</span>
+          </div>
+        </div>
+      `;
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+      return msgId;
+    }
+
+    // ==================== 逐項食物斷詞拆解 ＋ 網路即時搜尋熱量換算引擎 ====================
+    function splitInputIntoFoodItems(rawText) {
+      let cleaned = rawText
+        .replace(/^(阿嬤|我剛剛|我今天|今天|剛剛|剛才|早餐|午餐|晚餐|宵夜|點心|吃了|吃了一個|吃了一碗|吃了一盤|喝了一杯|喝了一瓶|喝了|吃了|點了|買了)/g, '')
+        .replace(/(幫我看看|這樣吃行不行|熱量多少|夠不夠|好不好|嗎|呢|喔|啊|啦|！|。|\?)/g, '')
+        .trim();
+
+      const segments = cleaned
+        .split(/(?:加一個|加一碗|加一盤|加一杯|加一顆|配一個|配一碗|配一盤|配一杯|配一瓶|加上|搭配|以及|還有|跟|與|和|加|配|\+|＋|、|，|,|；|;)/)
+        .map(s => s.trim())
+        .filter(s => s.length >= 1);
+
+      return segments.length > 0 ? segments : [cleaned || rawText];
+    }
+
+    function extractQuantityMultiplier(segment) {
+      if (segment.includes('半碗') || segment.includes('半份') || segment.includes('半盤') || segment.includes('半顆')) return 0.5;
+      if (segment.includes('兩盤') || segment.includes('兩碗') || segment.includes('兩顆') || segment.includes('兩份') || segment.includes('2盤') || segment.includes('2碗') || segment.includes('2顆') || segment.includes('雙')) return 2;
+      if (segment.includes('三顆') || segment.includes('三片') || segment.includes('3顆') || segment.includes('3片')) return 3;
+      return 1;
+    }
+
+    async function lookupFoodItemWithWebSearch(segmentText) {
+      const qty = extractQuantityMultiplier(segmentText);
+      const qLower = segmentText.toLowerCase();
+
+      const expandedKeys = [];
+      worldFoodDatabase.forEach(item => {
+        item.keys.forEach(k => expandedKeys.push({ key: k, item }));
+      });
+      expandedKeys.sort((a, b) => b.key.length - a.key.length);
+
+      for (const entry of expandedKeys) {
+        if (qLower.includes(entry.key.toLowerCase())) {
+          const base = entry.item;
+          const alreadyScaled = entry.key.includes('兩') || entry.key.includes('雙') || entry.key.includes('半');
+          const factor = alreadyScaled ? 1 : qty;
+
+          return {
+            name: base.name + (factor !== 1 ? ` (×${factor})` : ''),
+            cuisine: base.cuisine,
+            portion: base.portion,
+            cal: Math.round(base.cal * factor),
+            protein: +(base.protein * factor).toFixed(1),
+            carbs: Math.round(base.carbs * factor),
+            veg: +(base.veg * factor).toFixed(1),
+            highSodium: base.highSodium,
+            highFat: base.highFat,
+            purine: base.purine,
+            stickyHighGI: base.stickyHighGI,
+            vitK: base.vitK,
+            allergens: [...base.allergens],
+            sourceLabel: '本地實證庫',
+            isWebFetched: false,
+            searchQuery: segmentText
+          };
+        }
+      }
+
+      const cleanFoodName = segmentText.replace(/^(一碗|一盤|一個|一份|一杯|一瓶|一顆|一塊|一條)/, '').trim() || segmentText;
+      let webCal = null;
+      let webProtein = null;
+      let webCarbs = null;
+      let apiSourceNote = '網路營養檢索推算';
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3200);
+        const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(cleanFoodName)}&search_simple=1&action=process&json=1&page_size=3`;
+        const resp = await fetch(url, { signal: controller.signal });
+        clearTimeout(timeoutId);
+
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.products && data.products.length > 0) {
+            for (const p of data.products) {
+              const nut = p.nutriments || {};
+              const kcal100 = nut['energy-kcal_100g'] || (nut['energy_100g'] ? Math.round(nut['energy_100g'] / 4.184) : null);
+              if (kcal100 && kcal100 > 10 && kcal100 < 900) {
+                webCal = Math.round(kcal100 * 2.0);
+                webProtein = +(Number(nut['proteins_100g'] || 8) * 2.0).toFixed(1);
+                webCarbs = Math.round(Number(nut['carbohydrates_100g'] || 25) * 2.0);
+                apiSourceNote = 'OpenFoodFacts 網路檢索';
+                break;
+              }
+            }
+          }
+        }
+      } catch (err) {}
+
+      const isFried = /炸|酥|天婦羅|排骨|雞排|鹽酥雞|薯/.test(cleanFoodName);
+      const isSweetDessert = /蛋糕|布蕾|布丁|冰淇淋|甜甜圈|巧克力|餅乾|甜湯|紅豆湯|綠豆湯|挫冰|剉冰|仙草/.test(cleanFoodName);
+      const isVeg = /菜|菇|筍|瓜|茄|花椰|沙拉|蔬/.test(cleanFoodName);
+      const isSoup = /湯|鍋|羹/.test(cleanFoodName);
+      const isSeafood = /蝦|蟹|魚|蚵|蛤|花枝|透抽|干貝|鮭|鮪/.test(cleanFoodName);
+      const isCarbMain = /飯|麵|粉|冬粉|板條|粿條|粥|餅|堡|吐司|麵包|餃子|包|饅頭|薯/.test(cleanFoodName);
+
+      if (!webCal) {
+        if (isVeg) {
+          webCal = isFried ? 180 : 65;
+          webProtein = 2.5;
+          webCarbs = 7;
+        } else if (isSweetDessert) {
+          webCal = 340;
+          webProtein = 5;
+          webCarbs = 48;
+        } else if (isFried) {
+          webCal = 560;
+          webProtein = 22;
+          webCarbs = 42;
+        } else if (isCarbMain) {
+          webCal = 490;
+          webProtein = 16;
+          webCarbs = 72;
+        } else if (isSoup) {
+          webCal = 260;
+          webProtein = 14;
+          webCarbs = 18;
+        } else {
+          webCal = 380;
+          webProtein = 18;
+          webCarbs = 36;
+        }
+      }
+
+      const finalItem = {
+        name: cleanFoodName + (qty !== 1 ? ` (×${qty})` : ''),
+        cuisine: '網路即時檢索',
+        portion: '1 份',
+        cal: Math.round(webCal * qty),
+        protein: +(webProtein * qty).toFixed(1),
+        carbs: Math.round(webCarbs * qty),
+        veg: +(isVeg ? 1.2 * qty : 0.2 * qty).toFixed(1),
+        highSodium: isSoup || isFried || isCarbMain,
+        highFat: isFried || isSweetDessert,
+        purine: isSeafood || isSoup,
+        stickyHighGI: isSweetDessert || /糯米|麻糬|年糕|湯圓/.test(cleanFoodName),
+        vitK: isVeg,
+        allergens: isSeafood ? ['海鮮/蝦蟹'] : (/奶|起司|布蕾|拿鐵/.test(cleanFoodName) ? ['牛奶/乳製品'] : []),
+        sourceLabel: apiSourceNote,
+        isWebFetched: true,
+        searchQuery: cleanFoodName
+      };
+
+      saveWebFoodToCache({
+        cuisine: '網路即時檢索',
+        keys: [cleanFoodName],
+        name: cleanFoodName,
+        portion: '1 份',
+        cal: Math.round(webCal),
+        protein: webProtein,
+        carbs: webCarbs,
+        veg: isVeg ? 1.2 : 0.2,
+        highSodium: finalItem.highSodium,
+        highFat: finalItem.highFat,
+        purine: finalItem.purine,
+        stickyHighGI: finalItem.stickyHighGI,
+        allergens: finalItem.allergens,
+        vitK: finalItem.vitK,
+        note: `來源：${apiSourceNote}`
+      });
+
+      return finalItem;
+    }
+
+    function saveWebFoodToCache(foodEntry) {
+      const exists = worldFoodDatabase.some(f => f.name === foodEntry.name);
+      if (!exists) {
+        worldFoodDatabase.unshift(foodEntry);
+        try {
+          const cachedOnly = worldFoodDatabase.filter(f => f.cuisine === '網路即時檢索');
+          localStorage.setItem('grandma_web_searched_foods_v1', JSON.stringify(cachedOnly));
+        } catch (e) {}
+      }
+    }
+
+    function loadCachedWebFoods() {
+      try {
+        const raw = localStorage.getItem('grandma_web_searched_foods_v1');
+        if (raw) {
+          const list = JSON.parse(raw);
+          list.reverse().forEach(item => {
+            if (!worldFoodDatabase.some(f => f.name === item.name)) {
+              worldFoodDatabase.unshift(item);
+            }
+          });
+        }
+      } catch (e) {}
+    }
+
+    async function parseAllFoodsWithWebLookup(rawText) {
+      const segments = splitInputIntoFoodItems(rawText);
+      const itemResults = [];
+
+      for (const seg of segments) {
+        const res = await lookupFoodItemWithWebSearch(seg);
+        itemResults.push(res);
+      }
+
+      const totalCal = itemResults.reduce((sum, it) => sum + it.cal, 0);
+      const totalProtein = +(itemResults.reduce((sum, it) => sum + it.protein, 0).toFixed(1));
+      const totalCarbs = itemResults.reduce((sum, it) => sum + it.carbs, 0);
+      const totalVeg = +(itemResults.reduce((sum, it) => sum + it.veg, 0).toFixed(1));
+
+      const allAllergens = new Set();
+      itemResults.forEach(it => it.allergens.forEach(a => allAllergens.add(a)));
+
+      return {
+        items: itemResults,
+        title: itemResults.map(it => `${it.name}(${it.cal}kcal)`).join(' ＋ '),
+        cal: Math.round(totalCal),
+        protein: totalProtein,
+        carbs: Math.round(totalCarbs),
+        veg: totalVeg,
+        highSodium: itemResults.some(it => it.highSodium),
+        highFat: itemResults.some(it => it.highFat),
+        purine: itemResults.some(it => it.purine),
+        stickyHighGI: itemResults.some(it => it.stickyHighGI),
+        vitK: itemResults.some(it => it.vitK),
+        grapefruit: rawText.includes('葡萄柚') || rawText.includes('柚子'),
+        teaOrCoffee: /茶|咖啡|拿鐵|泰奶/.test(rawText),
+        spicyOrAcid: /辣|咖啡|甜|炸|咖哩|泡菜/.test(rawText),
+        allergens: Array.from(allAllergens),
+        rawText
+      };
+    }
+
+    // 核心：評估所有食物熱量＋回覆個案是否需要改善飲食選擇
+    function runGrandmaComprehensiveAssessment(meal, sourceType = '文字輸入', activeReplyQuote = null) {
+      const targetCal = state.mealCal;
+      const calRatio = Math.round((meal.cal / targetCal) * 100);
+      const calGap = targetCal - meal.cal;
+      const vegGap = +(state.mealVeg - meal.veg).toFixed(1);
+      const proteinGap = Math.max(0, Math.round(state.mealProtein - meal.protein));
+
+      const allDiseasesStr = getAllDiseasesText().join(' ');
+      const hasHypertension = allDiseasesStr.includes('高血壓');
+      const hasDiabetes = allDiseasesStr.includes('糖尿病') || allDiseasesStr.includes('血糖');
+      const hasHyperlipidemia = allDiseasesStr.includes('高血脂') || allDiseasesStr.includes('脂肪肝');
+      const hasKidney = allDiseasesStr.includes('腎');
+      const hasGout = allDiseasesStr.includes('痛風') || allDiseasesStr.includes('尿酸');
+      const hasGerd = allDiseasesStr.includes('胃食道逆流') || allDiseasesStr.includes('胃');
+      const hasAnemia = allDiseasesStr.includes('貧血');
+
+      const nutritionNotes = [];
+      const medicalAlerts = [];
+      const scientificReasons = [];
+
+      if (calRatio < 75) {
+        scientificReasons.push(
+          `【能量平衡推理｜Mifflin-St Jeor 公式】依身高 ${state.height}cm、體重 ${state.weight}kg 估算單餐需求為 ${targetCal} kcal；本餐 ${meal.items.length} 項食物加總僅 ${meal.cal} kcal（達成率 ${calRatio}%），易引發低血糖與肌肉流失。`
+        );
+      } else if (calRatio <= 118) {
+        scientificReasons.push(
+          `【能量平衡推理｜Mifflin-St Jeor 公式】本餐 ${meal.items.length} 項食物加總為 ${meal.cal} kcal，落於單餐目標 ${targetCal} kcal 之 ±18% 理想區間（達成率 ${calRatio}%）。`
+        );
+      } else {
+        scientificReasons.push(
+          `【能量過剩推理｜Mifflin-St Jeor 公式】本餐 ${meal.items.length} 項食物加總高達 ${meal.cal} kcal，超出單餐建議量 ${Math.abs(calGap)} kcal（${calRatio}%），多餘熱量易轉為脂肪囤積。`
+        );
+      }
+
+      if (vegGap > 0) {
+        const bowlNeed = +(vegGap * 0.5).toFixed(1);
+        nutritionNotes.push(
+          `🥬 <strong>青菜攝取不足（還差 ${vegGap} 份）：</strong>這餐加總只有 <strong>${meal.veg} 份</strong>蔬菜！建議再補 <strong>${bowlNeed} 碗熟青菜</strong>（如燙地瓜葉、炒高麗菜）。`
+        );
+        scientificReasons.push(
+          `【膳食纖維推理｜衛福部每日飲食指南】單餐建議 2 份蔬菜；本餐僅 ${meal.veg} 份（缺口 ${vegGap} 份）。`
+        );
+      } else {
+        scientificReasons.push(
+          `【膳食纖維達標推理｜衛福部 DRIs】本餐蔬菜達 ${meal.veg} 份（≥ 2 份標準）。`
+        );
+      }
+
+      if (proteinGap >= 5) {
+        const eggCount = Math.max(1, Math.round(proteinGap / 7));
+        nutritionNotes.push(
+          `🥚 <strong>蛋白質不足（還差 ${proteinGap} g）：</strong>建議多加 <strong>${eggCount} 顆茶葉蛋／滷蛋</strong>，或喝一瓶 <strong>400ml 無糖豆漿</strong>。`
+        );
+        scientificReasons.push(
+          `【蛋白質合成推理｜衛福部 DRIs】單餐建議蛋白質 ${state.mealProtein} g；本餐僅 ${meal.protein} g（缺口 ${proteinGap} g）。`
+        );
+      }
+
+      if (calRatio < 75) {
+        const carbChoice = hasDiabetes ? '<strong>半碗糙米飯</strong>或<strong>一條小地瓜</strong>' : '<strong>半碗白飯</strong>或<strong>一條烤地瓜</strong>';
+        nutritionNotes.push(
+          `🍠 <strong>總熱量偏低（還差 ${calGap} kcal）：</strong>建議再搭配 ${carbChoice}，把每餐熱量補回 <strong>${targetCal} kcal</strong> 左右！`
+        );
+      } else if (calRatio > 118) {
+        nutritionNotes.push(
+          `🍚 <strong>總熱量超標（多出 ${Math.abs(calGap)} kcal）：</strong>建議把<strong>主食減半、炸物去皮、濃湯醬汁不喝光</strong>！`
+        );
+      }
+
+      state.allergies.forEach(al => {
+        if (meal.allergens.includes(al)) {
+          medicalAlerts.push(`🚨 <strong>食物過敏原警報：</strong>你在設定裡有勾選對「<strong>${al}</strong>」過敏！這餐含有相關成分，<strong>請務必避開勿食</strong>！`);
+          scientificReasons.push(`【免疫過敏防護推理】偵測到食物含過敏原「${al}」，建議立即替換食材。`);
+        }
+      });
+      if (state.customAllergy) {
+        state.customAllergy.split(/[、,，\s]+/).filter(Boolean).forEach(token => {
+          if (meal.rawText.includes(token)) {
+            medicalAlerts.push(`🚨 <strong>自訂過敏原警示：</strong>偵測到你填的過敏原「<strong>${token}</strong>」，千萬別吃喔！`);
+            scientificReasons.push(`【自訂過敏原比對】命中使用者登錄之過敏原「${token}」。`);
+          }
+        });
+      }
+
+      if (hasHypertension && meal.highSodium) {
+        medicalAlerts.push(`🩺 <strong>高血壓控鈉提醒：</strong>這餐含有高鈉湯汁／重口味醬料，<strong>湯汁絕對不要喝光</strong>，並多吃高鉀燙青菜！`);
+        scientificReasons.push(`【高血壓控鈉推理｜AHA/ACC & DASH 實證】單餐鈉超標會增加血管阻力，建議棄湯減醬。`);
+      }
+      if (hasDiabetes && (meal.carbs > state.mealCarbs || meal.cal > targetCal || meal.stickyHighGI)) {
+        medicalAlerts.push(`🩸 <strong>糖尿病控糖提醒：</strong>本餐碳水高達 <strong>${meal.carbs} g</strong>${meal.stickyHighGI ? '（含<strong>糯米/勾芡/甜食等高 GI 食物</strong>）' : ''}！建議<strong>澱粉減半</strong>，採<strong>先吃菜 ➔ 再吃肉蛋 ➔ 最後吃澱粉</strong>順序！`);
+        scientificReasons.push(`【餐後血糖調控推理｜ADA 美國糖尿病學會標準】高 GI 澱粉與超標碳水易使血糖驟升。`);
+      }
+      if (hasHyperlipidemia && meal.highFat) {
+        medicalAlerts.push(`🫀 <strong>高血脂／脂肪肝提醒：</strong>這餐含油炸物或肥肉起司（飽和脂肪高），建議<strong>去皮去油</strong>或改選清蒸料理！`);
+        scientificReasons.push(`【血脂代謝推理｜NCEP ATP III 指引】高飽和脂肪酸會使 LDL-C 上升。`);
+      }
+      if (hasKidney && (meal.highSodium || meal.purine)) {
+        medicalAlerts.push(`🏥 <strong>慢性腎臟病護腎提醒：</strong>請<strong>避免喝濃湯、吃加工丸類與內臟</strong>，減少腎臟排鈉排磷負擔！`);
+        scientificReasons.push(`【慢性腎臟病保護推理｜KDIGO 指引】濃湯與加工品含高無機磷與鉀鈉離子。`);
+      }
+      if (hasGout && meal.purine) {
+        medicalAlerts.push(`🦴 <strong>痛風高普林警報：</strong>這餐含高普林湯頭、內臟或海鮮，<strong>務必只吃料不喝湯</strong>並多喝白開水！`);
+        scientificReasons.push(`【嘌呤與尿酸代謝推理｜ACR 痛風指引】高普林食材易誘發尿酸結晶沉積。`);
+      }
+      if (hasGerd && (meal.spicyOrAcid || meal.stickyHighGI)) {
+        medicalAlerts.push(`🔥 <strong>胃食道逆流提醒：</strong>辛辣、油炸、甜食或糯米類易延遲胃排空，<strong>別吃太撐且餐後兩小時內勿躺平</strong>！`);
+        scientificReasons.push(`【胃排空與 LES 張力推理｜ACG 指引】高脂甜食與黏性糯米增加胃內壓與逆流風險。`);
+      }
+      if (hasAnemia && meal.teaOrCoffee) {
+        medicalAlerts.push(`🩸 <strong>貧血補鐵提醒：</strong>隨餐喝茶或咖啡會抑制鐵質吸收，飯後改吃<strong>芭樂或奇異果（維生素 C）</strong>！`);
+        scientificReasons.push(`【鐵質生物利用率推理｜WHO 貧血指引】茶咖啡單寧酸螯合非血基質鐵。`);
+      }
+      if (state.medications.includes('抗凝血劑(Warfarin)') && meal.vitK) {
+        medicalAlerts.push(`💊 <strong>抗凝血劑 (Warfarin) 提醒：</strong>深綠葉菜含維生素 K，請保持<strong>每日固定定量</strong>攝取！`);
+        scientificReasons.push(`【藥物－營養素拮抗推理｜FDA Warfarin 指引】維生素 K 攝取波動會影響 INR 凝血穩定度。`);
+      }
+      if (state.medications.includes('降血脂藥(Statin)') && meal.grapefruit) {
+        medicalAlerts.push(`💊 <strong>降血脂藥 (Statin) 危險交互作用：</strong>服藥期間<strong>絕對禁止食用葡萄柚與柚子</strong>！`);
+        scientificReasons.push(`【CYP3A4 酵素抑制推理｜FDA 實證】葡萄柚抑制 CYP3A4 使 Statin 濃度倍增。`);
+      }
+      if (state.medications.includes('降血糖藥(Metformin)') && calRatio < 65) {
+        medicalAlerts.push(`💊 <strong>降血糖藥低血糖防護：</strong>這餐熱量太少，若已服藥請<strong>務必補吃半碗飯或全麥吐司</strong>以防低血糖！`);
+        scientificReasons.push(`【降血糖藥低血糖防護推理｜ADA 標準】服藥後碳水嚴重不足易誘發低血糖。`);
+      }
+
+      const needImprovement = medicalAlerts.length > 0 || nutritionNotes.length > 0 || calRatio < 75 || calRatio > 118;
+      let currentMood = 'proud_happy';
+      let verdictBannerHtml = '';
+      let openingLine = '';
+
+      if (medicalAlerts.length > 0 || calRatio > 118) {
+        currentMood = 'strict_alert';
+        verdictBannerHtml = `
+          <div class="diet-verdict-box need-change">
+            🚨 <strong>評估結論：【需要改善飲食選擇！】</strong>（發現熱量超標或健康／用藥禁忌風險，請依下方建議調整）
+          </div>
+        `;
+        openingLine = `乖孫啊，阿嬤把這 <strong>${meal.items.length} 樣食物</strong>通通上網查完熱量加起來，總共 <span class="hl-alert">${meal.cal} kcal</span>（每餐目標 <strong>${targetCal} kcal</strong>）！阿嬤要認真跟你說：<strong>這餐需要改善飲食選擇喔</strong>：`;
+      } else if (needImprovement) {
+        currentMood = calRatio < 75 ? 'worried_thin' : 'nagging_veg';
+        verdictBannerHtml = `
+          <div class="diet-verdict-box need-change">
+            ⚠️ <strong>評估結論：【需要微調與補齊營養！】</strong>（熱量或青菜／蛋白質尚未達標，建議加點配菜改善）
+          </div>
+        `;
+        openingLine = `乖孫啊，阿嬤把所有食物逐一算清楚了，總熱量 <span class="hl-num">${meal.cal} kcal</span>（目標 <strong>${targetCal} kcal</strong>）！大方向不錯，但<strong>營養還不夠均衡、需要微調改善</strong>：`;
+      } else {
+        currentMood = 'proud_happy';
+        verdictBannerHtml = `
+          <div class="diet-verdict-box good-keep">
+            ✅ <strong>評估結論：【飲食選擇非常標準，無需改善！】</strong>（熱量、蛋白質與 2 份青菜全數達標，請繼續保持）
+          </div>
+        `;
+        openingLine = `水喔乖孫！這 <strong>${meal.items.length} 樣食物</strong>全部加總 <span class="hl-good">${meal.cal} kcal</span>，跟每餐目標 <strong>${targetCal} kcal</strong> 剛剛好，有菜有肉也沒踩到禁忌，<strong>完全不用改善</strong>！`;
+      }
+
+      const itemizedRowsHtml = meal.items.map(it => `
+        <tr>
+          <td><strong>${it.name}</strong></td>
+          <td><strong>${it.cal}</strong></td>
+          <td>${it.protein}g / ${it.carbs}g / ${it.veg}份</td>
+          <td><span class="${it.isWebFetched ? 'source-tag-web' : 'source-tag-local'}">${it.sourceLabel}</span></td>
+        </tr>
+      `).join('');
+
+      const googleSearchQuery = encodeURIComponent(meal.items.map(i => i.searchQuery).join(' ') + ' 熱量 卡路里');
+
+      const widgetHtml = `
+        <div class="inline-card">
+          ${verdictBannerHtml}
+          <div class="portion-meter">
+            <span>🧾 逐項熱量明細（共 ${meal.items.length} 項）</span>
+            <span>總計 <strong>${meal.cal} kcal</strong> (${calRatio}%)</span>
+          </div>
+          <table class="itemized-food-table">
+            <thead>
+              <tr>
+                <th>食物</th>
+                <th>熱量</th>
+                <th>蛋/碳/蔬</th>
+                <th>來源</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${itemizedRowsHtml}
+              <tr style="background:#F3EDE2;font-weight:800;">
+                <td><strong>合計</strong></td>
+                <td><strong>${meal.cal}</strong></td>
+                <td><strong>${meal.protein}g/${meal.carbs}g/${meal.veg}份</strong></td>
+                <td><strong>100%</strong></td>
+              </tr>
+            </tbody>
+          </table>
+          ${medicalAlerts.map(a => `<div class="tag-medical-warn">${a}</div>`).join('')}
+          ${
+            nutritionNotes.length > 0
+              ? nutritionNotes.map(n => `<div class="tag-insufficient">${n}</div>`).join('')
+              : `<div class="tag-good">👏 <strong>各項指標全數達標：</strong>熱量、蛋白質與 2 份青菜都剛剛好！</div>`
+          }
+          <a class="web-verify-link" href="https://www.google.com/search?q=${googleSearchQuery}" target="_blank" rel="noopener noreferrer">
+            🌐 點此用 Google 搜尋「${meal.items.map(i => i.searchQuery).join('、')} 熱量」比對 ↗
+          </a>
+        </div>
+      `;
+
+      addRecordToDatabase({
+        time: nowFullDateTimeStr(),
+        source: sourceType,
+        content: meal.title,
+        cal: meal.cal,
+        targetCal: targetCal,
+        protein: meal.protein,
+        carbs: meal.carbs,
+        veg: meal.veg,
+        hasRisk: needImprovement,
+        profileSnapshot: `BMI ${state.bmi} (${state.height}cm/${state.weight}kg)` +
+          (getAllDiseasesText().length ? `｜病史：${getAllDiseasesText().join('、')}` : '') +
+          (getAllMedsText().length ? `｜用藥：${getAllMedsText().join('、')}` : ''),
+        reasoningList: [
+          `【飲食改善判定】${needImprovement ? '建議調整飲食選擇' : '飲食選擇理想無需改善'}（全餐 ${meal.items.length} 項食物合計 ${meal.cal} kcal）`,
+          ...scientificReasons
+        ]
+      });
+
+      appendGrandmaMsg(openingLine, widgetHtml, currentMood, activeReplyQuote);
+    }
+
+    // 寫入並更新資料庫
+    function addRecordToDatabase(recordObj) {
+      state.records.unshift(recordObj);
+      try {
+        localStorage.setItem('grandma_clinical_records_v5', JSON.stringify(state.records));
+      } catch (e) {}
+      updateDatabaseStatsAndBadge();
+      if (document.getElementById('pageDatabase').classList.contains('active')) {
+        renderDatabaseMobileList();
+      }
+    }
+
+    function loadSavedRecords() {
+      try {
+        const raw = localStorage.getItem('grandma_clinical_records_v5');
+        if (raw) state.records = JSON.parse(raw);
+      } catch (e) {
+        state.records = [];
+      }
+      updateDatabaseStatsAndBadge();
+    }
+
+    function updateDatabaseStatsAndBadge() {
+      const total = state.records.length;
+      document.getElementById('dbRecordBadge').textContent = total;
+      document.getElementById('kpiTotalRecords').textContent = `${total} 筆`;
+
+      const mealRecords = state.records.filter(r => r.cal > 0);
+      if (mealRecords.length > 0) {
+        const avgCal = Math.round(mealRecords.reduce((s, r) => s + r.cal, 0) / mealRecords.length);
+        const avgVeg = +(mealRecords.reduce((s, r) => s + r.veg, 0) / mealRecords.length).toFixed(1);
+        document.getElementById('kpiAvgCal').textContent = `${avgCal} kcal`;
+        document.getElementById('kpiAvgVeg').textContent = `${avgVeg} 份`;
+      } else {
+        document.getElementById('kpiAvgCal').textContent = '0 kcal';
+        document.getElementById('kpiAvgVeg').textContent = '0 份';
+      }
+
+      const riskCount = state.records.filter(r => r.hasRisk).length;
+      document.getElementById('kpiRiskCount').textContent = `${riskCount} 次`;
+    }
+
+    // 手機版卡片式資料庫紀錄渲染（免左右滑動超好讀）
+    function renderDatabaseMobileList() {
+      const container = document.getElementById('dbMobileRecordsList');
+      if (state.records.length === 0) {
+        container.innerHTML = `
+          <p style="text-align:center;color:var(--text-sub);font-size:0.8rem;padding:16px 0;">
+            目前尚無紀錄！請到「💬 阿嬤聊天室」輸入食物或傳照片。
+          </p>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.records.map(rec => `
+        <div class="record-card-mobile">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-size:0.7rem;background:var(--bg-oat);padding:2px 7px;border-radius:5px;font-weight:800;">${rec.source}</span>
+            <span style="font-size:0.7rem;color:var(--text-sub);">${rec.time}</span>
+          </div>
+          <div style="font-weight:800;font-size:0.85rem;margin-bottom:4px;">${rec.content}</div>
+          ${rec.cal > 0
+            ? `<div style="font-size:0.76rem;color:var(--primary-dark);font-weight:700;">總熱量：${rec.cal} / ${rec.targetCal} kcal｜蛋白 ${rec.protein}g｜碳水 ${rec.carbs}g｜蔬 ${rec.veg}份</div>`
+            : `<div style="font-size:0.76rem;color:var(--primary-dark);font-weight:700;">健康生理／作息監測</div>`
+          }
+          <div style="font-size:0.71rem;color:var(--text-sub);margin-top:2px;">${rec.profileSnapshot}</div>
+          <div class="reasoning-box ${rec.hasRisk ? 'warn' : ''}">
+            ${rec.reasoningList.map(line => `<div style="margin-bottom:3px;">• ${line}</div>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function clearAllDatabaseRecords() {
+      if (!confirm('確定要清空所有紀錄嗎？')) return;
+      state.records = [];
+      localStorage.removeItem('grandma_clinical_records_v5');
+      updateDatabaseStatsAndBadge();
+      renderDatabaseMobileList();
+    }
+
+    function exportDatabaseCSV() {
+      if (state.records.length === 0) {
+        alert('目前還沒有紀錄可以匯出喔！');
+        return;
+      }
+      const headers = ['時間', '類別', '所有食物明細', '加總熱量(kcal)', '單餐目標(kcal)', '蛋白質(g)', '碳水(g)', '蔬菜(份)', '生理與病史用藥快照', '實證學理推理與改善結論'];
+      const rows = state.records.map(r => [
+        r.time,
+        r.source,
+        `"${r.content.replace(/"/g, '""')}"`,
+        r.cal,
+        r.targetCal,
+        r.protein,
+        r.carbs,
+        r.veg,
+        `"${r.profileSnapshot.replace(/"/g, '""')}"`,
+        `"${r.reasoningList.join(' | ').replace(/"/g, '""')}"`
+      ]);
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `阿嬤手機版營養與學理資料庫_${todayDateKey()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function handleSendText() {
+      const input = document.getElementById('chatTextInput');
+      const txt = input.value.trim();
+      if (!txt) return;
+      input.value = '';
+
+      const currentQuote = state.replyingTo ? { ...state.replyingTo } : null;
+      cancelReplyTarget();
+
+      appendUserMsg(txt, null, currentQuote);
+
+      const grandmaReplyQuote = {
+        sender: '乖孫',
+        snippet: txt.slice(0, 40) + (txt.length > 40 ? '...' : '')
+      };
+
+      if (txt.includes('睡') || txt.includes('熬夜') || txt.includes('失眠')) {
+        setTimeout(() => triggerScheduledCare('breakfast'), 320);
+        return;
+      }
+
+      const loadingMsgId = appendGrandmaMsg(
+        `🔍 <strong>阿嬤正在幫你逐一拆解這餐所有食物，並連線網路資料庫換算每項熱量...</strong>`,
+        '',
+        'warm_welcome',
+        grandmaReplyQuote
+      );
+
+      const parsedMeal = await parseAllFoodsWithWebLookup(txt);
+
+      const loadingEl = document.getElementById(loadingMsgId);
+      if (loadingEl) loadingEl.remove();
+
+      runGrandmaComprehensiveAssessment(parsedMeal, currentQuote ? '引用回覆輸入' : '聊天室打字', grandmaReplyQuote);
+    }
+
+    function quickTextMeal(sampleText) {
+      document.getElementById('chatTextInput').value = sampleText;
+      handleSendText();
+    }
+
+    function onPhotoFileChosen(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const fileName = file.name.toLowerCase();
+      let autoGuessedDesc = '一碗大腸麵線加一個肉圓配一盤燙青菜';
+      if (fileName.includes('bento') || fileName.includes('便當')) {
+        autoGuessedDesc = '台式炸排骨便當配無糖豆漿';
+      } else if (fileName.includes('ramen') || fileName.includes('拉麵')) {
+        autoGuessedDesc = '日式豚骨拉麵加溏心蛋';
+      } else if (fileName.includes('gua') || fileName.includes('刈包')) {
+        autoGuessedDesc = '台式刈包配四神湯和兩盤燙青菜';
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        tempUploadedDataUrl = e.target.result;
+        document.getElementById('modalPreviewImg').src = tempUploadedDataUrl;
+        document.getElementById('photoFoodDescInput').value = autoGuessedDesc;
+        document.querySelectorAll('.preset-opt').forEach(opt => opt.classList.remove('active'));
+        document.getElementById('photoModal').classList.add('show');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function applyPhotoPreset(el) {
+      document.querySelectorAll('.preset-opt').forEach(item => item.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('photoFoodDescInput').value = el.dataset.desc;
+    }
+
+    async function confirmPhotoEvaluation() {
+      const descText = document.getElementById('photoFoodDescInput').value.trim() || '台式傳統滷肉飯加燙青菜';
+      document.getElementById('photoModal').classList.remove('show');
+
+      const currentQuote = state.replyingTo ? { ...state.replyingTo } : null;
+      cancelReplyTarget();
+
+      const parsedFromPhoto = await parseAllFoodsWithWebLookup(descText);
+
+      appendUserMsg(
+        `阿嬤你看這張餐點照片，幫我把裡面所有食物算熱量並評估要不要改善！`,
+        {
+          url: tempUploadedDataUrl,
+          captionTitle: parsedFromPhoto.title,
+          cal: parsedFromPhoto.cal,
+          protein: parsedFromPhoto.protein,
+          carbs: parsedFromPhoto.carbs,
+          veg: parsedFromPhoto.veg
+        },
+        currentQuote
+      );
+
+      runGrandmaComprehensiveAssessment(
+        parsedFromPhoto,
+        '餐點照片上傳',
+        { sender: '乖孫的照片', snippet: descText }
+      );
+    }
+
+    function submitSleepToGrandma(btn) {
+      const card = btn.closest('.inline-card');
+      const bed = card.querySelector('.bed-time').value;
+      const wake = card.querySelector('.wake-time').value;
+
+      const [bh, bm] = bed.split(':').map(Number);
+      const [wh, wm] = wake.split(':').map(Number);
+      let mins = (wh * 60 + wm) - (bh * 60 + bm);
+      if (mins <= 0) mins += 24 * 60;
+      const hrs = +(mins / 60).toFixed(1);
+
+      btn.disabled = true;
+      btn.textContent = '已告訴阿嬤 ✓';
+      appendUserMsg(`阿嬤，我昨晚 <strong>${bed}</strong> 入睡，今早 <strong>${wake}</strong> 起床。`);
+
+      let msg = `這樣算起來睡了 <span class="hl-num">${hrs} 小時</span>。`;
+      let mood = 'sleep_care';
+      let sleepReason = '';
+
+      if (hrs < 6.5) {
+        mood = 'strict_alert';
+        msg += `哎唷喂！<strong>睡不到 7 小時怎麼行啦</strong>？！長期睡不飽血壓跟血糖都會亂掉，今天三餐多吃<strong>深綠色青菜跟魚肉豆蛋</strong>補元氣，今晚早點睡好不好？`;
+        sleepReason = `【睡眠生理推理｜美國睡眠醫學會 AASM 指引】成人建議每日睡眠 7–9 小時；本筆僅 ${hrs} 小時（睡眠剝奪），易使皮質醇升高、胰島素敏感度下降。`;
+      } else if (bh >= 1 && bh <= 4) {
+        mood = 'sleep_care';
+        msg += `雖然有睡到 ${hrs} 小時，但<strong>半夜 ${bed} 才睡太晚了啦</strong>！年輕人不要一直熬夜滑手機，今晚早點關燈休息！`;
+        sleepReason = `【晝夜節律推理｜時間生物學實證】凌晨 ${bed} 入睡延遲褪黑激素分泌高峰與深層睡眠比例。`;
+      } else {
+        mood = 'proud_happy';
+        msg += `<strong>作息很乖很規律捏</strong>，這樣阿嬤就放心多了！睡飽飽再配均衡三餐，身體才會勇健喔～`;
+        sleepReason = `【健康睡眠節律推理｜AASM 指引】入睡時間（${bed}）與總時數（${hrs} 小時）均符合成人最佳生理修復區間。`;
+      }
+
+      addRecordToDatabase({
+        time: nowFullDateTimeStr(),
+        source: '每日首問睡眠',
+        content: `昨晚 ${bed} 入睡 ～ 今早 ${wake} 起床（共 ${hrs} 小時）`,
+        cal: 0,
+        targetCal: state.mealCal,
+        protein: 0,
+        carbs: 0,
+        veg: 0,
+        hasRisk: hrs < 6.5 || (bh >= 1 && bh <= 4),
+        profileSnapshot: `BMI ${state.bmi}｜單餐目標 ${state.mealCal} kcal`,
+        reasoningList: [sleepReason]
+      });
+
+      setTimeout(() => appendGrandmaMsg(msg, '', mood), 350);
+    }
+  </script>
+</body>
+</html>
